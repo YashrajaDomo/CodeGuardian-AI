@@ -278,3 +278,15 @@ bandit 1.9.4 · ruff 0.17.7 · pip-audit 2.10.1 · pytest 9.2.0 · Docker 29.8 �
 - Slack live: webhook for `#codeguardian-demo` set in `.env`; PR 1 scan `scan-65516047c2ce` -> "Slack notification sent" (HTTP 200 from Slack).
 - Backup (2026-12-18): `Desktop\CodeGuardian_AI_backups\CodeGuardian_AI_2026-12-18_working.zip` (project + .env + data, no .venv/node_modules) and image tags `codeguardian/<service>:backup-2026-12-18`; restore steps in `RESTORE.md` there.
 - GitHub (2026-12-18): public repo https://github.com/YashrajaDomo/CodeGuardian-AI (branch `main`, link in `REPO_LINK.txt`). `.env`, `data/`, `.venv`, `node_modules`, `infra/.env.azure` are git-ignored; commits use the GitHub no-reply email; `.gitattributes` keeps `*.sh`/YAML/Dockerfiles LF.
+
+## Real model locally + Foundry restored (2026-12-18)
+- `foundry-yashraj-codeguard` had been deleted (soft-deleted) from the shared RG `Sample`; recovered with
+  `az cognitiveservices account recover` (same endpoint, deployments `chat` = gpt-5-nano and `embed` kept) and protected
+  with the delete lock `keep-foundry-yashraj-codeguard` (CanNotDelete).
+- Local stack now runs on the real model: `.env` has `USE_MOCKS=false`, AOAI endpoint/key/deployments only, so memory
+  (SQLite), storage (./data) and vectors (Chroma) stay local. Mock-mode `.env` kept in `Desktop\CodeGuardian_AI_backups\.env.before-azure`.
+  Verified: chat "OK", embeddings 1536-d; PR 1 scan `scan-a03abb8b528f` -> block (1 critical), awaiting_review, Slack sent.
+- `infra/setup.sh` gained `SKIP_SEARCH=true` (no Azure AI Search; apps use Chroma) and keeps FOUNDRY_* values on rerun.
+- Azure redeploy was started and then stopped at the user's request (local stack is enough). Partially created, empty:
+  id-yashraj-codeguard, law-yashraj-codeguardian, appi-yashraj-codeguardian, acryashrajcg27897, cae-yashraj-codeguardian,
+  cosmos-yashraj-cg27897. `infra/.env.azure` unchanged. Real GitHub PR test still pending (needs a public orchestrator URL).
