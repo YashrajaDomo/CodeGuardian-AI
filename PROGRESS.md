@@ -277,3 +277,4 @@ bandit 1.9.4 · ruff 0.17.7 · pip-audit 2.10.1 · pytest 9.2.0 · Docker 29.8 �
 - Verified: PR 1 -> blocked (1 critical, awaiting_review); PR 2 -> approved, Slack preview with report + Jaeger links in ES.
 - Slack live: webhook for `#codeguardian-demo` set in `.env`; PR 1 scan `scan-65516047c2ce` -> "Slack notification sent" (HTTP 200 from Slack).
 - Backup (2026-12-18): `Desktop\CodeGuardian_AI_backups\CodeGuardian_AI_2026-12-18_working.zip` (project + .env + data, no .venv/node_modules) and image tags `codeguardian/<service>:backup-2026-12-18`; restore steps in `RESTORE.md` there.
+- GitHub (2026-12-18): public repo https://github.com/YashrajaDomo/CodeGuardian-AI (branch `main`, link in `REPO_LINK.txt`). `.env`, `data/`, `.venv`, `node_modules`, `infra/.env.azure` are git-ignored; commits use the GitHub no-reply email; `.gitattributes` keeps `*.sh`/YAML/Dockerfiles LF.
