@@ -1,0 +1,143 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme tokens mirror services/report_agent/templates/report.html.j2 (:root and [data-theme=light]).
+   Colours are RGB triplets so Tailwind can apply alpha (bg-cyan/20). */
+@layer base {
+  :root,
+  [data-theme="dark"] {
+    --bg: 6 9 20;            /* #060914 */
+    --bg2: 11 16 36;         /* #0b1024 */
+    --ink: 230 237 247;      /* #e6edf7 */
+    --muted: 148 163 184;    /* #94a3b8 */
+    --cyan: 34 211 238;      /* #22d3ee */
+    --violet: 167 139 250;   /* #a78bfa */
+    --crit: 255 77 109;      /* #ff4d6d */
+    --major: 255 159 28;     /* #ff9f1c */
+    --minor: 255 214 10;     /* #ffd60a */
+    --info: 76 201 240;      /* #4cc9f0 */
+    --ok: 52 211 153;        /* #34d399 */
+    --code: 10 15 31;        /* #0a0f1f */
+    --popover: 13 19 40;
+    --glass: rgba(255, 255, 255, 0.055);
+    --glass-strong: rgba(255, 255, 255, 0.09);
+    --glass-b: rgba(255, 255, 255, 0.12);
+    --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+    --grid-line: rgba(148, 163, 184, 0.07);
+    color-scheme: dark;
+  }
+  [data-theme="light"] {
+    --bg: 238 242 251;       /* #eef2fb */
+    --bg2: 248 250 252;      /* #f8fafc */
+    --ink: 15 23 42;         /* #0f172a */
+    --muted: 71 85 105;      /* #475569 */
+    --code: 241 245 249;     /* #f1f5f9 */
+    --cyan: 8 145 178;       /* #0891b2 */
+    --violet: 124 58 237;    /* #7c3aed */
+    --minor: 202 138 4;      /* #ca8a04 */
+    --popover: 255 255 255;
+    --glass: rgba(255, 255, 255, 0.7);
+    --glass-strong: rgba(255, 255, 255, 0.92);
+    --glass-b: rgba(15, 23, 42, 0.1);
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
+    --grid-line: rgba(15, 23, 42, 0.05);
+    color-scheme: light;
+  }
+
+  * {
+    @apply border-border;
+  }
+  html,
+  body {
+    min-height: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    font-size: 14px;
+    line-height: 1.55;
+    background: radial-gradient(1200px 600px at 10% -10%, rgb(var(--cyan) / 0.18), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgb(var(--violet) / 0.18), transparent 60%),
+      linear-gradient(180deg, rgb(var(--bg)), rgb(var(--bg2)));
+    background-attachment: fixed;
+  }
+  a {
+    @apply text-cyan;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--cyan));
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: rgb(var(--cyan) / 0.3);
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--muted) / 0.25);
+    border-radius: 99px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--glass-b);
+    border-radius: 18px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: var(--shadow);
+  }
+  .glass-hover {
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .glass-hover:hover {
+    transform: translateY(-2px);
+    border-color: rgb(var(--cyan) / 0.45);
+    box-shadow: var(--shadow), 0 0 28px rgb(var(--cyan) / 0.14);
+  }
+  .text-gradient {
+    background: linear-gradient(90deg, rgb(var(--cyan)), rgb(var(--violet)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .logo-tile {
+    background: conic-gradient(from 210deg, rgb(var(--cyan)), rgb(var(--violet)), rgb(var(--cyan)));
+    box-shadow: 0 0 24px rgb(var(--cyan) / 0.45);
+  }
+  .eyebrow {
+    @apply text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .bg-grid {
+    background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .glow-ring:focus-visible,
+  .glow-ring:focus-within {
+    box-shadow: 0 0 0 2px rgb(var(--cyan) / 0.55), 0 0 20px rgb(var(--cyan) / 0.3);
+  }
+  .code-scroll {
+    font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

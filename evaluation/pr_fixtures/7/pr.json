@@ -1,0 +1,17 @@
+{
+ "title": "Add basket helper",
+ "head_sha": "7777777777777777777777777777777777777777",
+ "head_ref": "feature/basket",
+ "base_ref": "main",
+ "html_url": "https://github.com/demo/shop/pull/7",
+ "author": "dev-g",
+ "files": [
+  {
+   "filename": "app/services/basket.py",
+   "status": "added",
+   "additions": 6,
+   "deletions": 0,
+   "patch": ""
+  }
+ ]
+}

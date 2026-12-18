@@ -1,0 +1,12 @@
+diff --git a/app/services/export_tool.py b/app/services/export_tool.py
+new file mode 100644
+--- /dev/null
++++ b/app/services/export_tool.py
+@@ -0,0 +1,7 @@
++"""Export orders with the legacy CLI tool."""
++import subprocess
++
++
++def export_orders(customer: str) -> str:
++    cmd = "legacy-export --customer " + customer
++    return subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout

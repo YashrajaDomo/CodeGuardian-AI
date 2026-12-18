@@ -1,0 +1,19 @@
+# Grafana reads this at startup: Prometheus becomes the default data source (no manual setup in the UI).
+# The fixed uid "prometheus" is what the dashboards in monitoring/grafana/dashboards reference.
+apiVersion: 1
+# Duplicates added by hand in the UI (2026-12-17); "prometheus-1" had no URL and "localhost:9090" never works from
+# inside the Grafana container. Removed at startup so only the provisioned "Prometheus" below remains.
+deleteDatasources:
+  - { name: prometheus, orgId: 1 }
+  - { name: prometheus-1, orgId: 1 }
+  - { name: prometheus-2, orgId: 1 }
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 15s

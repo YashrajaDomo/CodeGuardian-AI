@@ -1,0 +1,12 @@
+diff --git a/app/web/cart.py b/app/web/cart.py
+new file mode 100644
+--- /dev/null
++++ b/app/web/cart.py
+@@ -0,0 +1,7 @@
++"""Shopping cart persistence."""
++import base64
++import pickle
++
++
++def load_cart(cookie_value: str) -> dict:
++    return pickle.loads(base64.b64decode(cookie_value))

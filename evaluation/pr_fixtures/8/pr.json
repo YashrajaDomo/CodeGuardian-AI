@@ -1,0 +1,17 @@
+{
+ "title": "Use parameterised order query and cache key",
+ "head_sha": "8888888888888888888888888888888888888888",
+ "head_ref": "fix/param-query",
+ "base_ref": "main",
+ "html_url": "https://github.com/demo/shop/pull/8",
+ "author": "dev-h",
+ "files": [
+  {
+   "filename": "app/db/order_lookup.py",
+   "status": "added",
+   "additions": 12,
+   "deletions": 0,
+   "patch": ""
+  }
+ ]
+}

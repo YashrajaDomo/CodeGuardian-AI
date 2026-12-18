@@ -1,0 +1,97 @@
+rules:
+  - id: cg-sql-injection-format
+    languages: [python]
+    severity: ERROR
+    message: SQL query built with string formatting passed to execute(). Use parameterised queries.
+    metadata: {concept: sql-injection, cwe: ["CWE-89: SQL Injection"], owasp: "A03:2021"}
+    pattern-either:
+      - pattern: $C.execute(f"...", ...)
+      - pattern: $C.execute("..." % $X, ...)
+      - pattern: $C.execute("..." + $X, ...)
+      - pattern: $C.execute("...".format(...), ...)
+      - patterns:
+          - pattern-inside: |
+              $Q = f"..."
+              ...
+          - pattern: $C.execute($Q, ...)
+      - patterns:
+          - pattern-inside: |
+              $Q = "..." % $X
+              ...
+          - pattern: $C.execute($Q, ...)
+  - id: cg-subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: subprocess call with shell=True and a dynamic command enables command injection.
+    metadata: {concept: command-injection, cwe: ["CWE-78: OS Command Injection"], owasp: "A03:2021"}
+    patterns:
+      - pattern: subprocess.$F($CMD, ..., shell=True, ...)
+      - pattern-not: subprocess.$F("...", ..., shell=True, ...)
+  - id: cg-os-system
+    languages: [python]
+    severity: ERROR
+    message: os.system/os.popen with a dynamic command enables command injection.
+    metadata: {concept: command-injection, cwe: ["CWE-78: OS Command Injection"], owasp: "A03:2021"}
+    patterns:
+      - pattern-either:
+          - pattern: os.system($CMD)
+          - pattern: os.popen($CMD, ...)
+      - pattern-not: os.system("...")
+      - pattern-not: os.popen("...", ...)
+  - id: cg-eval
+    languages: [python]
+    severity: ERROR
+    message: eval/exec of dynamic input enables code injection.
+    metadata: {concept: code-injection, cwe: ["CWE-95: Eval Injection"], owasp: "A03:2021"}
+    patterns:
+      - pattern-either:
+          - pattern: eval($X)
+          - pattern: exec($X)
+      - pattern-not: eval("...")
+      - pattern-not: exec("...")
+  - id: cg-pickle-load
+    languages: [python]
+    severity: ERROR
+    message: Deserialising data with pickle can execute arbitrary code.
+    metadata: {concept: insecure-deserialization, cwe: ["CWE-502: Deserialization of Untrusted Data"], owasp: "A08:2021"}
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: marshal.loads(...)
+  - id: cg-yaml-load
+    languages: [python]
+    severity: ERROR
+    message: yaml.load without SafeLoader can construct arbitrary objects.
+    metadata: {concept: insecure-deserialization, cwe: ["CWE-502: Deserialization of Untrusted Data"], owasp: "A08:2021"}
+    patterns:
+      - pattern: yaml.load(...)
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+      - pattern-not: yaml.load(..., Loader=yaml.CSafeLoader, ...)
+  - id: cg-weak-hash
+    languages: [python]
+    severity: WARNING
+    message: MD5/SHA-1 are weak hash algorithms.
+    metadata: {concept: weak-hash, cwe: ["CWE-327: Use of a Broken or Risky Cryptographic Algorithm"], owasp: "A02:2021"}
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: hashlib.sha1(...)
+      - pattern: hashlib.new("md5", ...)
+      - pattern: hashlib.new("sha1", ...)
+  - id: cg-requests-verify-false
+    languages: [python]
+    severity: WARNING
+    message: TLS certificate verification disabled.
+    metadata: {concept: tls-verify-disabled, cwe: ["CWE-295: Improper Certificate Validation"], owasp: "A07:2021"}
+    pattern: requests.$M(..., verify=False, ...)
+  - id: cg-flask-debug
+    languages: [python]
+    severity: WARNING
+    message: Flask debug mode enabled.
+    metadata: {concept: debug-enabled, cwe: ["CWE-489: Active Debug Code"], owasp: "A05:2021"}
+    pattern: $APP.run(..., debug=True, ...)
+  - id: cg-tempfile-mktemp
+    languages: [python]
+    severity: WARNING
+    message: tempfile.mktemp is insecure (race condition).
+    metadata: {concept: insecure-tempfile, cwe: ["CWE-377: Insecure Temporary File"], owasp: "A01:2021"}
+    pattern: tempfile.mktemp(...)

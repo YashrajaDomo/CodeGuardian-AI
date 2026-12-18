@@ -1,0 +1,290 @@
+# CodeGuardian AI: local multi-service run (guide Phases 9 and 12).
+#   docker compose up --build        -> UI http://localhost:8081 · API http://localhost:8080/docs
+# USE_MOCKS=true (default) runs fully offline: heuristic LLM (or LOCAL_LLM_BASE_URL), Chroma, SQLite, local folder
+# storage and mock GitHub. For Azure, put the infra/.env.azure values and USE_MOCKS=false in .env: only config changes.
+# Only the orchestrator (8080) and web UI (8081) are published; agents and MCP servers are internal.
+
+x-env: &env
+  USE_MOCKS: ${USE_MOCKS:-true}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  LOCAL_LLM_BASE_URL: ${LOCAL_LLM_BASE_URL:-}
+  LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-qwen2.5-coder:7b}
+  GITHUB_MOCK: ${GITHUB_MOCK:-true}
+  INTERNAL_TOKEN: ${INTERNAL_TOKEN:-local-dev-internal-token}
+  WEBHOOK_SECRET: ${WEBHOOK_SECRET:-local-dev-webhook-secret}
+  API_KEY: ${API_KEY:-}
+  DATA_DIR: /data
+  WORK_DIR: /work
+  REPO_MCP_URL: http://repo-mcp:8000/mcp
+  ANALYSIS_MCP_URL: http://analysis-mcp:8000/mcp
+  GITHUB_MCP_URL: http://github-mcp:8000/mcp
+  REPORT_MCP_URL: http://report-mcp:8000/mcp
+  SCANNER_A2A_URL: http://scanner-agent:8000/
+  VALIDATOR_A2A_URL: http://validator-agent:8000/
+  REPORT_A2A_URL: http://report-agent:8000/
+  REPORT_VALIDATOR_A2A_URL: http://report-validator-agent:8000/
+  PRGATE_A2A_URL: http://pr-gate-agent:8000/
+  PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
+  UI_BASE_URL: ${UI_BASE_URL:-http://localhost:8081}
+  JAEGER_UI_URL: ${JAEGER_UI_URL:-http://localhost:16686}
+  # Distributed tracing: spans over OTLP/gRPC to Jaeger; the trace id is also printed in every JSON log line.
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://jaeger:4317}
+
+x-python: &python
+  environment: *env
+  env_file:
+    - path: .env
+      required: false
+  volumes:
+    - cg-data:/data
+    - cg-work:/work
+  restart: unless-stopped
+  networks: [internal]
+
+services:
+  # ---------------------------------------------------------------- MCP servers (tools)
+  repo-mcp:
+    <<: *python
+    build: { context: ., dockerfile: mcp_servers/repo_mcp/Dockerfile }
+    image: codeguardian/repo-mcp:local
+  analysis-mcp:
+    <<: *python
+    build: { context: ., dockerfile: mcp_servers/analysis_mcp/Dockerfile }
+    image: codeguardian/analysis-mcp:local
+  github-mcp:
+    <<: *python
+    build: { context: ., dockerfile: mcp_servers/github_mcp/Dockerfile }
+    image: codeguardian/github-mcp:local
+  report-mcp:
+    <<: *python
+    build: { context: ., dockerfile: mcp_servers/report_mcp/Dockerfile }
+    image: codeguardian/report-mcp:local
+
+  # ---------------------------------------------------------------- A2A agents
+  scanner-agent:
+    <<: *python
+    build: { context: ., dockerfile: services/scanner_agent/Dockerfile }
+    image: codeguardian/scanner-agent:local
+    depends_on:
+      repo-mcp: { condition: service_healthy }
+      analysis-mcp: { condition: service_healthy }
+  validator-agent:
+    <<: *python
+    build: { context: ., dockerfile: services/validator_agent/Dockerfile }
+    image: codeguardian/validator-agent:local
+    depends_on:
+      repo-mcp: { condition: service_healthy }
+  report-agent:
+    <<: *python
+    build: { context: ., dockerfile: services/report_agent/Dockerfile }
+    image: codeguardian/report-agent:local
+  report-validator-agent:
+    <<: *python
+    build: { context: ., dockerfile: services/report_validator_agent/Dockerfile }
+    image: codeguardian/report-validator-agent:local
+    depends_on:
+      repo-mcp: { condition: service_healthy }
+  pr-gate-agent:
+    <<: *python
+    build: { context: ., dockerfile: services/pr_gate_agent/Dockerfile }
+    image: codeguardian/pr-gate-agent:local
+    depends_on:
+      github-mcp: { condition: service_healthy }
+
+  # ---------------------------------------------------------------- orchestrator + UI (published)
+  orchestrator:
+    <<: *python
+    build: { context: ., dockerfile: services/orchestrator/Dockerfile }
+    image: codeguardian/orchestrator:local
+    ports: ["${ORCH_PORT:-8080}:8080"]
+    networks: [internal, public, monitoring]   # monitoring: Prometheus scrapes /metrics (API key required)
+    depends_on:
+      scanner-agent: { condition: service_healthy }
+      validator-agent: { condition: service_healthy }
+      report-agent: { condition: service_healthy }
+      report-validator-agent: { condition: service_healthy }
+      pr-gate-agent: { condition: service_healthy }
+      github-mcp: { condition: service_healthy }
+  web-ui:
+    build: { context: services/web_ui }
+    image: codeguardian/web-ui:local
+    ports: ["${UI_PORT:-8081}:8081"]
+    restart: unless-stopped
+    networks: [public]
+    depends_on:
+      orchestrator: { condition: service_healthy }
+
+  # ---------------------------------------------------------------- monitoring (Prometheus + Grafana)
+  # Own network: Prometheus reaches the exporters and the orchestrator's /metrics, never the agents or MCP servers.
+  # UIs bound to localhost only:
+  #   Prometheus http://localhost:9090 (Status -> Targets) · Grafana http://localhost:3001 (3000 is taken on this host)
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.61.1
+    privileged: true            # needed to read container stats from the Docker host
+    devices: ["/dev/kmsg"]
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    restart: unless-stopped
+    networks: [monitoring]
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    command: ["--path.procfs=/host/proc", "--path.sysfs=/host/sys", "--path.rootfs=/rootfs"]
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    restart: unless-stopped
+    networks: [monitoring]
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    # The orchestrator's API key reaches Prometheus as a file in the container only (never in the repo); "none"
+    # when API_KEY is empty, which the orchestrator then accepts anyway.
+    environment:
+      CG_API_KEY: ${API_KEY:-}
+    entrypoint: ["/bin/sh", "-c", "umask 077; printf '%s' \"$${CG_API_KEY:-none}\" > /tmp/cg_api_key; unset CG_API_KEY;
+      exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports: ["127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"]
+    restart: unless-stopped
+    networks: [monitoring]
+    depends_on: [cadvisor, node-exporter]
+  grafana:
+    image: grafana/grafana:13.3.3
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}   # set in .env; "admin" forces a change at first login
+      GRAFANA_ES_PASSWORD: ${GRAFANA_ES_PASSWORD:-}   # read-only ES user cg_grafana (trace -> logs); used by provisioning
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro   # Prometheus data source + dashboard loader
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro   # cAdvisor, Node Exporter Full, Prometheus
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3001}:3000"]
+    restart: unless-stopped
+    networks: [monitoring, logging]   # logging: read-only Elasticsearch data source (only with --profile elk)
+    depends_on: [prometheus, jaeger]
+
+  # ---------------------------------------------------------------- tracing (Jaeger)
+  # Every service exports spans over OTLP (gRPC 4317) on the internal network; one scan = one trace across
+  # orchestrator -> A2A agents -> MCP servers. UI http://localhost:16686 (search by service or paste a trace id).
+  # In-memory storage (last 50k traces, gone on restart): logs in ELK keep the trace ids for 7 days.
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    command: ["--set", "extensions.jaeger_storage.backends.some_storage.memory.max_traces=50000"]
+    mem_limit: 512m
+    ports: ["127.0.0.1:${JAEGER_PORT:-16686}:16686"]
+    restart: unless-stopped
+    networks: [internal, monitoring]   # internal: OTLP from the apps · monitoring: Grafana data source
+
+  # ---------------------------------------------------------------- logging (ELK), only with --profile elk
+  #   docker compose --profile elk up -d     -> Kibana http://localhost:5601 (user elastic, ELASTIC_PASSWORD from .env)
+  # Filebeat reads the app containers' JSON logs -> Elasticsearch (data stream codeguardian-logs, 7-day retention)
+  # -> Kibana dashboard "CodeGuardian: logs". Own network; UIs bound to localhost; passwords only in .env.
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.8
+    profiles: [elk]
+    environment:
+      discovery.type: single-node
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:-}
+      xpack.security.enabled: "true"
+      xpack.security.http.ssl.enabled: "false"       # plain HTTP on the private logging network + localhost only
+      xpack.security.transport.ssl.enabled: "false"  # single node: no transport traffic
+      xpack.license.self_generated.type: basic
+      ES_JAVA_OPTS: -Xms512m -Xmx512m                # enough for one week of local logs; keeps the host light
+      bootstrap.memory_lock: "false"
+    mem_limit: 1g
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    ports: ["127.0.0.1:${ES_PORT:-9200}:9200"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -u elastic:$$ELASTIC_PASSWORD http://localhost:9200/_cluster/health | grep -qE '\"status\":\"(green|yellow)\"'"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+    restart: unless-stopped
+    networks: [logging]
+  elk-setup:   # one-shot: kibana_system password, 7-day lifecycle, index template, write-only Filebeat user
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.8
+    profiles: [elk]
+    entrypoint: ["/bin/sh", "/setup/setup-elasticsearch.sh"]
+    environment:
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:-}
+      KIBANA_PASSWORD: ${KIBANA_PASSWORD:-}
+      FILEBEAT_PASSWORD: ${FILEBEAT_PASSWORD:-}
+      GRAFANA_ES_PASSWORD: ${GRAFANA_ES_PASSWORD:-}
+    volumes:
+      - ./monitoring/elk:/setup:ro
+    restart: "no"
+    networks: [logging]
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.5.8
+    profiles: [elk]
+    environment:
+      ELASTICSEARCH_HOSTS: '["http://elasticsearch:9200"]'
+      ELASTICSEARCH_USERNAME: kibana_system
+      ELASTICSEARCH_PASSWORD: ${KIBANA_PASSWORD:-}
+      XPACK_SECURITY_ENCRYPTIONKEY: ${KIBANA_ENCRYPTION_KEY:-}
+      XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY: ${KIBANA_ENCRYPTION_KEY:-}
+      XPACK_REPORTING_ENCRYPTIONKEY: ${KIBANA_ENCRYPTION_KEY:-}
+      TELEMETRY_OPTIN: "false"
+      NODE_OPTIONS: --max-old-space-size=768         # cap Kibana's Node.js heap
+    mem_limit: 1g
+    ports: ["127.0.0.1:${KIBANA_PORT:-5601}:5601"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost:5601/api/status | grep -qE '^(200|401)$$'"]
+      interval: 10s
+      timeout: 10s
+      retries: 60
+    restart: unless-stopped
+    networks: [logging]
+    depends_on:
+      elk-setup: { condition: service_completed_successfully }
+  kibana-setup:   # one-shot: imports data view, saved searches, Lens charts and the dashboard
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.8
+    profiles: [elk]
+    entrypoint: ["/bin/sh", "/setup/setup-kibana.sh"]
+    environment:
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:-}
+    volumes:
+      - ./monitoring/elk:/setup:ro
+    restart: "no"
+    networks: [logging]
+    depends_on:
+      kibana: { condition: service_healthy }
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:9.5.8
+    profiles: [elk]
+    user: root                      # needed to read the Docker log files
+    command: ["filebeat", "-e", "--strict.perms=false"]   # Windows bind mounts show the config as world-writable
+    environment:
+      FILEBEAT_PASSWORD: ${FILEBEAT_PASSWORD:-}
+    volumes:
+      - ./monitoring/elk/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - filebeat-data:/usr/share/filebeat/data            # read positions survive restarts (no duplicates)
+    mem_limit: 256m
+    restart: unless-stopped
+    networks: [logging]
+    depends_on:
+      elk-setup: { condition: service_completed_successfully }
+
+volumes:
+  cg-data:
+  cg-work:
+  prometheus-data:
+  grafana-data:
+  es-data:
+  filebeat-data:
+
+networks:
+  internal:
+  public:
+  monitoring:
+  logging:

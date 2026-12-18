@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeGuardian AI report · {{ r.scan.repo_url }}</title>
+<style>
+:root{--bg:#060914;--bg2:#0b1024;--glass:rgba(255,255,255,.055);--glass-b:rgba(255,255,255,.12);--ink:#e6edf7;--muted:#94a3b8;
+--cyan:#22d3ee;--violet:#a78bfa;--crit:#ff4d6d;--major:#ff9f1c;--minor:#ffd60a;--info:#4cc9f0;--ok:#34d399;--code:#0a0f1f;
+--shadow:0 10px 40px rgba(0,0,0,.45)}
+[data-theme=light]{--bg:#eef2fb;--bg2:#f8fafc;--glass:rgba(255,255,255,.7);--glass-b:rgba(15,23,42,.10);--ink:#0f172a;--muted:#475569;
+--code:#f1f5f9;--shadow:0 10px 30px rgba(15,23,42,.10);--cyan:#0891b2;--violet:#7c3aed;--minor:#ca8a04}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+background:radial-gradient(1200px 600px at 10% -10%,rgba(34,211,238,.18),transparent 60%),
+radial-gradient(900px 500px at 100% 0%,rgba(167,139,250,.18),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2));min-height:100vh}
+a{color:var(--cyan)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+.glass{background:var(--glass);border:1px solid var(--glass-b);border-radius:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+header.top{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:18px 22px;margin-bottom:18px}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:42px;height:42px;border-radius:12px;background:conic-gradient(from 210deg,var(--cyan),var(--violet),var(--cyan));display:grid;place-items:center;box-shadow:0 0 24px rgba(34,211,238,.45)}
+.logo svg{width:24px;height:24px}
+h1{font-size:20px;margin:0}
+.sub{color:var(--muted);font-size:12.5px}
+.btn{cursor:pointer;border:1px solid var(--glass-b);background:var(--glass);color:var(--ink);padding:8px 12px;border-radius:10px;font:inherit;transition:transform .15s,border-color .15s}
+.btn:hover{transform:translateY(-1px);border-color:var(--cyan)}
+.btn:focus-visible,.chip:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px}
+.kpi{padding:16px 18px;animation:rise .5s ease both}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.kpi .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.kpi:nth-child(2){animation-delay:.05s}.kpi:nth-child(3){animation-delay:.1s}.kpi:nth-child(4){animation-delay:.15s}.kpi:nth-child(5){animation-delay:.2s}.kpi:nth-child(6){animation-delay:.25s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+section.card{padding:18px 22px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h2 .n{color:var(--cyan);font-variant-numeric:tabular-nums}
+.sev{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border:1px solid}
+.sev.critical{color:var(--crit);border-color:color-mix(in srgb,var(--crit) 50%,transparent);background:color-mix(in srgb,var(--crit) 14%,transparent)}
+.sev.major{color:var(--major);border-color:color-mix(in srgb,var(--major) 50%,transparent);background:color-mix(in srgb,var(--major) 14%,transparent)}
+.sev.minor{color:var(--minor);border-color:color-mix(in srgb,var(--minor) 50%,transparent);background:color-mix(in srgb,var(--minor) 14%,transparent)}
+.sev.info{color:var(--info);border-color:color-mix(in srgb,var(--info) 50%,transparent);background:color-mix(in srgb,var(--info) 14%,transparent)}
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:rgba(148,163,184,.15)}
+.bar span{display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--glass-b);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{cursor:pointer;border:1px solid var(--glass-b);background:transparent;color:var(--ink);padding:5px 11px;border-radius:999px;font:inherit;font-size:12.5px}
+.chip[aria-pressed=true]{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset;background:color-mix(in srgb,var(--cyan) 12%,transparent)}
+input[type=search]{flex:1;min-width:200px;padding:7px 12px;border-radius:10px;border:1px solid var(--glass-b);background:var(--glass);color:var(--ink);font:inherit}
+details.f{border:1px solid var(--glass-b);border-radius:14px;margin-bottom:10px;background:color-mix(in srgb,var(--glass) 70%,transparent);transition:border-color .2s,transform .2s}
+details.f:hover{border-color:color-mix(in srgb,var(--violet) 60%,transparent);transform:translateY(-1px)}
+details.f[data-sev=critical]{border-left:3px solid var(--crit)}details.f[data-sev=major]{border-left:3px solid var(--major)}
+details.f[data-sev=minor]{border-left:3px solid var(--minor)}details.f[data-sev=info]{border-left:3px solid var(--info)}
+summary{cursor:pointer;list-style:none;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+summary::-webkit-details-marker{display:none}
+summary .t{font-weight:600;flex:1;min-width:240px}
+summary .loc{color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.body{padding:0 16px 14px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:12.5px;margin-bottom:8px}
+pre{margin:8px 0;padding:10px 12px;border-radius:10px;background:var(--code);border:1px solid var(--glass-b);overflow:auto;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.diff .del{color:var(--crit);display:block}.diff .add{color:var(--ok);display:block}
+.tag{font-size:11px;padding:1px 7px;border-radius:6px;border:1px solid var(--glass-b);color:var(--muted)}
+.tag.new{color:var(--cyan);border-color:var(--cyan)}
+.verdict{display:inline-flex;align-items:center;gap:8px;font-weight:800;padding:6px 14px;border-radius:12px;letter-spacing:.06em}
+.verdict.APPROVE,.verdict.approved{color:var(--ok);border:1px solid var(--ok);box-shadow:0 0 18px rgba(52,211,153,.35)}
+.verdict.BLOCK,.verdict.defects{color:var(--crit);border:1px solid var(--crit);box-shadow:0 0 18px rgba(255,77,109,.35)}
+.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+ul.clean{margin:0;padding-left:18px}
+.pass{color:var(--ok)}.fail{color:var(--crit)}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.chips,.btn,input{display:none}details.f{break-inside:avoid}details.f .body{display:block}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top glass">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#060914" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg></div>
+    <div><h1>CodeGuardian AI report</h1>
+      <div class="sub">{{ r.scan.repo_url }} · {{ r.scan.ref or "default branch" }} · {{ (r.scan.commit or "")[:12] }} · {{ r.scan.mode }} scan · {{ r.scan.generated_at }}</div></div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    {% if r.scan.gate %}<span class="verdict {{ r.scan.gate.decision }}">{{ r.scan.gate.decision }}</span>{% endif %}
+    {% if r.scan.scan_id %}<a class="btn" href="{{ r.scan.scan_id }}.json" download>JSON</a><a class="btn" href="{{ r.scan.scan_id }}.pdf" download>PDF</a>{% endif %}
+    <button class="btn" id="theme" aria-label="Toggle light or dark theme">◐ Theme</button>
+  </div>
+</header>
+
+<div class="grid kpis">
+  <div class="kpi glass"><div class="l">Overall risk</div><div class="v">{{ r.summary.risk_rating }}</div></div>
+  <div class="kpi glass"><div class="l">Findings</div><div class="v">{{ r.summary.total }}</div></div>
+  <div class="kpi glass"><div class="l">Blocking</div><div class="v" style="color:var(--crit)">{{ r.summary.blocking }}</div></div>
+  <div class="kpi glass"><div class="l">New · existing · fixed</div><div class="v">{{ r.summary.new }}·{{ r.summary.existing }}·{{ r.summary.fixed }}</div></div>
+  <div class="kpi glass"><div class="l">Suppressed</div><div class="v">{{ r.summary.suppressed }}</div></div>
+  <div class="kpi glass"><div class="l">Validator rejected</div><div class="v">{{ r.rejected_count }}</div></div>
+</div>
+
+<section class="card glass" aria-labelledby="s1">
+  <h2 id="s1"><span class="n">1</span> Executive summary</h2>
+  {% set tot = r.summary.total if r.summary.total else 1 %}
+  <div class="bar" role="img" aria-label="Severity distribution">
+    {% for s in ["critical","major","minor","info"] %}<span style="width:{{ 100*r.summary.by_severity[s]/tot }}%;background:var(--{{ 'crit' if s=='critical' else s }})"></span>{% endfor %}
+  </div>
+  <div class="grid two" style="margin-top:14px">
+    <table><tr><th>Severity</th><th>Count</th></tr>
+      {% for s in ["critical","major","minor","info"] %}<tr><td><span class="sev {{ s }}">{{ s }}</span></td><td>{{ r.summary.by_severity[s] }}</td></tr>{% endfor %}</table>
+    <table><tr><th>Category</th><th>Count</th></tr>
+      {% for c,v in r.summary.by_category.items() %}<tr><td>{{ c.replace("_"," ") }}</td><td>{{ v }}</td></tr>{% endfor %}</table>
+  </div>
+  <p class="sub">Model: {{ r.scan.model }} · Tools: {% for k,v in r.scope.tools.items() %}{{ k }} ({{ v }}){% if not loop.last %}, {% endif %}{% endfor %}{% if r.scan.gate %} · Gate: <b>{{ r.scan.gate.decision }}</b> — {{ r.scan.gate.reason }}{% endif %}</p>
+</section>
+
+<section class="card glass" aria-labelledby="s2">
+  <h2 id="s2"><span class="n">2</span> Scope and method</h2>
+  <div class="meta"><span>Files scanned: <b>{{ r.scope.files_scanned }}</b> of {{ r.scope.files_total }}</span><span>Skipped: {{ r.scope.files_skipped|length }}</span>
+  <span>LLM-reviewed: {{ r.scope.llm_reviewed_files|length }}</span><span>Tool calls: {{ r.scope.tool_calls }}</span><span>LLM calls: {{ r.scope.llm_calls }}</span>
+  <span>Hallucinations dropped: {{ r.scope.hallucinations_dropped }}</span><span>Duration: {{ r.scope.duration_s }}s</span>{% if r.scope.partial %}<span class="fail">Partial scan</span>{% endif %}</div>
+  <p class="sub">Knowledge sources: {{ r.scope.knowledge_sources|join(", ") }}<br>Limits: {% for k,v in r.scope.limits.items() %}{{ k }}={{ v }} {% endfor %}</p>
+  {% if r.scope.injection_markers %}<p class="sub">⚠ Prompt-injection text detected (treated as data): {{ r.scope.injection_markers|join(", ") }}</p>{% endif %}
+</section>
+
+<section class="card glass" aria-labelledby="s3">
+  <h2 id="s3"><span class="n">3</span> Findings overview — top risky files</h2>
+  <table><tr><th>File</th><th>Risk score</th><th>Findings</th></tr>
+  {% for x in r.top_risky_files %}<tr><td><code>{{ x.file }}</code></td><td>{{ x.score }}</td><td>{{ x.findings }}</td></tr>{% endfor %}</table>
+</section>
+
+<section class="card glass" aria-labelledby="s4">
+  <h2 id="s4"><span class="n">4</span> Detailed findings</h2>
+  <div class="chips" role="toolbar" aria-label="Filter findings">
+    {% for s in ["critical","major","minor","info"] %}<button class="chip" data-filter="sev" data-value="{{ s }}" aria-pressed="true">{{ s }} ({{ r.summary.by_severity[s] }})</button>{% endfor %}
+    {% for c in ["vulnerability","bug","error","code_smell"] %}<button class="chip" data-filter="cat" data-value="{{ c }}" aria-pressed="true">{{ c.replace("_"," ") }}</button>{% endfor %}
+    <input type="search" id="q" placeholder="Search title, file, CWE…" aria-label="Search findings">
+  </div>
+  {% for f in findings %}
+  <details class="f" data-sev="{{ f.severity }}" data-cat="{{ f.category }}" data-text="{{ (f.title ~ ' ' ~ f.file_path ~ ' ' ~ (f.cwe or '') ~ ' ' ~ f.id)|lower }}" {% if f.severity == 'critical' %}open{% endif %}>
+    <summary><span class="sev {{ f.severity }}">{{ f.severity }}</span><span class="t">{{ f.id }} · {{ f.title }}</span>
+      {% if f.status %}<span class="tag {{ f.status }}">{{ f.status }}</span>{% endif %}<span class="loc">{{ f.file_path }}:{{ f.start_line }}{% if f.end_line != f.start_line %}-{{ f.end_line }}{% endif %}</span></summary>
+    <div class="body">
+      <div class="meta"><span>{{ f.category.replace("_"," ") }}</span><span>confidence {{ "%.2f"|format(f.confidence) }}</span>{% if f.cwe %}<span>{{ f.cwe }}</span>{% endif %}{% if f.owasp %}<span>{{ f.owasp }}</span>{% endif %}<span>tools: {{ f.tools|join(", ") }}</span>{% if f.rule_id %}<span>rule {{ f.rule_id }}</span>{% endif %}</div>
+      <pre aria-label="Evidence"><code>{{ f.evidence }}</code></pre>
+      <p>{{ f.explanation }}</p>
+      <p><b>Suggested fix:</b> {{ f.suggested_fix }}</p>
+      {% if f.fix_example %}<pre class="diff" aria-label="Fix diff">{% for l in f.evidence.split("\n") %}<span class="del">- {{ l }}</span>{% endfor %}{% for l in f.fix_example.split("\n") %}<span class="add">+ {{ l }}</span>{% endfor %}</pre>{% endif %}
+      {% if f.validation_note %}<p class="sub">Validation: {{ f.validation_note }}</p>{% endif %}
+      {% if f.citations %}<p class="sub">Sources: {% for c in f.citations %}{% if c.url and c.url.startswith('http') %}<a href="{{ c.url }}" rel="noopener">{{ c.title or c.source }}</a>{% else %}{{ c.title or c.source }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+    </div>
+  </details>
+  {% else %}<p class="pass">No findings. 🎉</p>{% endfor %}
+</section>
+
+<div class="grid two">
+<section class="card glass" aria-labelledby="s5">
+  <h2 id="s5"><span class="n">5</span> Suppressed findings</h2>
+  {% if r.suppressed %}<table><tr><th>Finding</th><th>Decision</th><th>By / when</th></tr>
+  {% for x in r.suppressed %}<tr><td>{{ x.finding.title }}<br><span class="sub">{{ x.finding.file_path }}:{{ x.finding.start_line }}</span></td><td>{{ x.decision }}<br><span class="sub">{{ x.reason }}</span></td><td>{{ x.user }}<br><span class="sub">{{ x.decided_at }}</span></td></tr>{% endfor %}</table>
+  {% else %}<p class="sub">None.</p>{% endif %}
+</section>
+<section class="card glass" aria-labelledby="s6">
+  <h2 id="s6"><span class="n">6</span> Dependency and secret scan</h2>
+  <ul class="clean">{% for i in r.dependencies + r.secrets %}<li><span class="sev {{ by_id[i].severity }}">{{ by_id[i].severity }}</span> {{ i }} {{ by_id[i].title }} — <code>{{ by_id[i].evidence }}</code></li>{% else %}<li class="sub">None.</li>{% endfor %}</ul>
+</section>
+<section class="card glass" aria-labelledby="s7">
+  <h2 id="s7"><span class="n">7</span> Code quality</h2>
+  <ul class="clean">{% for k,v in r.code_quality.by_concept.items() %}<li>{{ k }}: {{ v }}</li>{% else %}<li class="sub">No code smells.</li>{% endfor %}</ul>
+  <p class="sub">Files with smells: {{ r.code_quality.files_with_smells }}</p>
+</section>
+<section class="card glass" aria-labelledby="s8">
+  <h2 id="s8"><span class="n">8</span> Recommendations</h2>
+  {% for key,label in [("fix_first","Fix first"),("fix_next","Fix next"),("backlog","Backlog")] %}
+  <p><b>{{ label }}</b> ({{ r.recommendations[key]|length }})</p><ul class="clean">{% for i in r.recommendations[key][:12] %}<li>{{ i }} {{ by_id[i].title }} <span class="sub">{{ by_id[i].file_path }}:{{ by_id[i].start_line }}</span></li>{% endfor %}{% if r.recommendations[key]|length > 12 %}<li class="sub">…</li>{% endif %}</ul>
+  {% endfor %}
+</section>
+</div>
+
+<section class="card glass" aria-labelledby="s9">
+  <h2 id="s9"><span class="n">9</span> Validation record</h2>
+  {% if r.validation %}<p><span class="verdict {{ r.validation.status }}">{{ r.validation.status }}</span> <span class="sub">by {{ r.validation.validator }} at {{ r.validation.validated_at }}</span></p>
+  <table><tr><th>Check</th><th>Result</th><th>Details</th></tr>{% for c in r.validation.checks %}<tr><td>{{ c.name }}</td><td class="{{ 'pass' if c.passed else 'fail' }}">{{ 'PASS' if c.passed else 'FAIL' }}</td><td class="sub">{{ c.details }}</td></tr>{% endfor %}</table>
+  {% if r.validation.warnings %}<p class="sub">Warnings: {% for w in r.validation.warnings %}{{ w.finding_id }} {{ w.message }}{% if not loop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+  {% else %}<p class="sub">Not validated yet.</p>{% endif %}
+  {% if r.removed_by_validation %}<p class="sub">Removed by validation: {% for x in r.removed_by_validation %}{{ x.title }} ({{ x.reason }}){% if not loop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+</section>
+
+<section class="card glass" aria-labelledby="sa">
+  <h2 id="sa"><span class="n">A</span> Appendix — configuration and limitations</h2>
+  <ul class="clean">{% for l in r.appendix.limitations %}<li class="sub">{{ l }}</li>{% endfor %}</ul>
+  <p class="sub">Config: {% for k,v in r.appendix.config.items() %}{{ k }}={{ v }} {% endfor %} · Raw JSON export: <code>{{ r.scan.scan_id }}.json</code> · Rejected by Code Validation Agent: {{ r.rejected_count }}</p>
+</section>
+<footer>Generated by CodeGuardian AI · deterministic evidence + LLM reasoning · treat as one required control alongside human review</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement,key="cg-theme";
+  try{var saved=localStorage.getItem(key);if(saved)root.dataset.theme=saved;}catch(e){}
+  document.getElementById("theme").addEventListener("click",function(){root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem(key,root.dataset.theme)}catch(e){}});
+  var chips=[].slice.call(document.querySelectorAll(".chip")),q=document.getElementById("q");
+  function apply(){
+    var sev=chips.filter(function(c){return c.dataset.filter==="sev"&&c.getAttribute("aria-pressed")==="true"}).map(function(c){return c.dataset.value});
+    var cat=chips.filter(function(c){return c.dataset.filter==="cat"&&c.getAttribute("aria-pressed")==="true"}).map(function(c){return c.dataset.value});
+    var term=(q.value||"").toLowerCase();
+    document.querySelectorAll("details.f").forEach(function(d){
+      var ok=sev.indexOf(d.dataset.sev)>=0&&cat.indexOf(d.dataset.cat)>=0&&(!term||d.dataset.text.indexOf(term)>=0);
+      d.style.display=ok?"":"none";});
+  }
+  chips.forEach(function(c){c.addEventListener("click",function(){c.setAttribute("aria-pressed",c.getAttribute("aria-pressed")==="true"?"false":"true");apply();});});
+  q.addEventListener("input",apply);
+})();
+</script>
+</body>
+</html>

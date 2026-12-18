@@ -1,0 +1,4 @@
+{"title": "Docs: describe local run", "head_sha": "2222222222222222222222222222222222222222",
+ "head_ref": "docs/local-run", "base_ref": "main", "html_url": "https://github.com/demo/shop/pull/2",
+ "author": "dev-b",
+ "files": [{"filename": "README.md", "status": "modified", "additions": 3, "deletions": 0, "patch": ""}]}

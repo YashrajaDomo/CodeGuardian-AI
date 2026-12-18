@@ -1,0 +1,12 @@
+title = "CodeGuardian AI gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Deliberately seeded secrets used for evaluation and test fixtures"
+paths = [
+  '''evaluation/seeded_repo/''',
+  '''evaluation/pr_fixtures/''',
+  '''tests/fixtures/''',
+]

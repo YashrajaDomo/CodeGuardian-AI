@@ -1,0 +1,26 @@
+id,file,line,category,severity,cwe,concept,description
+GT-01,app/db/users.py,14,vulnerability,critical,CWE-89,sql-injection,f-string SQL query with user-supplied name
+GT-02,app/db/users.py,20,vulnerability,critical,CWE-89,sql-injection,%-formatted SQL with user term and ORDER BY
+GT-03,app/services/reports.py,9,vulnerability,critical,CWE-78,command-injection,os.system with user filename
+GT-04,app/services/reports.py,13,vulnerability,critical,CWE-78,command-injection,subprocess shell=True with user input
+GT-05,app/config.py,5,vulnerability,critical,CWE-798,hardcoded-secret,hard-coded database password
+GT-06,app/config.py,6,vulnerability,critical,CWE-798,hardcoded-secret,hard-coded JWT signing secret
+GT-07,app/utils/serialization.py,7,vulnerability,critical,CWE-502,insecure-deserialization,pickle.loads of session blob
+GT-08,app/utils/serialization.py,11,vulnerability,major,CWE-327,weak-hash,MD5 used for password hashing
+GT-09,requirements.txt,1,vulnerability,major,CWE-1035,vulnerable-dependency,PyYAML 5.3.1 (CVE-2020-14343)
+GT-10,app/services/orders.py,16,bug,major,CWE-476,null-dereference,get_customer may return None
+GT-11,app/services/orders.py,20,bug,major,CWE-476,null-dereference,re.match().group without None check
+GT-12,app/services/orders.py,25,bug,major,CWE-193,off-by-one,range(len(items) + 1) indexes past the end
+GT-13,app/services/orders.py,31,bug,minor,CWE-772,resource-leak,file opened and never closed
+GT-14,app/services/orders.py,36,bug,minor,CWE-1188,mutable-default,mutable default argument basket=[]
+GT-15,app/services/reports.py,24,error,minor,CWE-390,swallowed-exception,except Exception: pass hides failures
+GT-16,app/legacy/helpers.py,2,code_smell,info,CWE-1164,unused-import,unused import json
+GT-17,app/legacy/helpers.py,8,code_smell,info,CWE-1108,global-statement,global counter
+GT-18,app/legacy/helpers.py,15,code_smell,info,CWE-563,unused-variable,unused local shouted
+GT-19,app/legacy/helpers.py,19,code_smell,info,CWE-1064,too-many-params,build_profile has 8 parameters
+GT-20,app/legacy/helpers.py,24,code_smell,info,CWE-1099,naming,ProcessData is not snake_case
+GT-21,app/legacy/helpers.py,32,code_smell,info,CWE-561,dead-code,statement after return
+GT-22,app/legacy/helpers.py,35,code_smell,info,CWE-1121,complexity,classify has high cyclomatic complexity
+GT-23,app/legacy/helpers.py,72,code_smell,info,CWE-1124,deep-nesting,five levels of nesting
+GT-24,app/legacy/helpers.py,87,code_smell,info,CWE-1041,duplicate-code,summarize_refunds duplicates summarize_sales
+GT-25,app/legacy/helpers.py,97,code_smell,info,,long-function,generate_legacy_report is over 50 statements

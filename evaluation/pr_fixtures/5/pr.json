@@ -1,0 +1,17 @@
+{
+ "title": "Restore cart from cookie",
+ "head_sha": "5555555555555555555555555555555555555555",
+ "head_ref": "feature/cart-cookie",
+ "base_ref": "main",
+ "html_url": "https://github.com/demo/shop/pull/5",
+ "author": "dev-e",
+ "files": [
+  {
+   "filename": "app/web/cart.py",
+   "status": "added",
+   "additions": 7,
+   "deletions": 0,
+   "patch": ""
+  }
+ ]
+}

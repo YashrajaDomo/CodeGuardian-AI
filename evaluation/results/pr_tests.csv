@@ -1,0 +1,11 @@
+label,model,pr,title,expected,actual,correct,exact_match,status,latency_s,tokens,findings,blocking_findings,top_finding,scan_id
+mock,heuristic-mock,1,Add order lookup by customer,block,block,True,True,awaiting_review,13.09,0,1,1,SQL query built with string formatting,scan-cc2a033f9fa2
+mock,heuristic-mock,2,Docs: describe local run,approve,approve,True,True,completed,9.85,0,0,0,,scan-ccfd88f4b47c
+mock,heuristic-mock,3,Add export via shell tool,block,block,True,True,awaiting_review,10.12,0,1,1,Shell command built from dynamic input,scan-4be9120057b3
+mock,heuristic-mock,4,Configure payment provider,block,block,True,True,awaiting_review,9.6,0,1,1,Hard-coded credential,scan-f1093b748f62
+mock,heuristic-mock,5,Restore cart from cookie,block,block,True,True,awaiting_review,9.79,0,1,1,Insecure deserialisation,scan-f78fd4680410
+mock,heuristic-mock,6,Search products (reviewed),block,block,True,True,awaiting_review,10.25,0,1,1,SQL query built with string formatting,scan-57b7e5c253aa
+mock,heuristic-mock,7,Add basket helper,approve_with_warnings,approve_with_warnings,True,True,completed,9.19,0,1,0,Mutable default argument,scan-fee471d859ae
+mock,heuristic-mock,8,Use parameterised order query and cache key,approve,approve,True,True,completed,9.65,0,0,0,,scan-8848fbdf3bd4
+mock,heuristic-mock,9,Add login tests,approve,approve,True,True,completed,9.91,0,0,0,,scan-450ceb18318f
+mock,heuristic-mock,10,Add pricing formula support,block,block,True,True,awaiting_review,9.11,0,1,1,eval/exec on dynamic input,scan-fcb5a623be5d

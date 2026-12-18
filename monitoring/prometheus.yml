@@ -1,0 +1,33 @@
+# Prometheus scrape config for the local Docker stack (docker-compose.yml mounts this file read-only).
+# Prometheus visits every target below every 15 s and stores what it reads.
+#   cadvisor      -> CPU / memory / network per container   (Grafana dashboard 14282 or 893)
+#   node-exporter -> the Docker host (on Docker Desktop: its Linux VM) (Grafana dashboard 1860)
+#   prometheus    -> Prometheus' own health                 (Grafana dashboard 3662)
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["cadvisor:8080"]
+
+  - job_name: node
+    static_configs:
+      - targets: ["node-exporter:9100"]
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # CodeGuardian's own metrics: scans, PR decisions, findings, validator, tokens (Grafana dashboard cg-app).
+  # The orchestrator caches them 5 s; the API key file is written by the container entrypoint (docker-compose.yml).
+  # 10 s so a ~40 s scan shows up as "running" on the dashboard.
+  - job_name: codeguardian
+    scrape_interval: 10s
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /tmp/cg_api_key
+    static_configs:
+      - targets: ["orchestrator:8080"]

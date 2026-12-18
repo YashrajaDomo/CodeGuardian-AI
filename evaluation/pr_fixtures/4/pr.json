@@ -1,0 +1,17 @@
+{
+ "title": "Configure payment provider",
+ "head_sha": "4444444444444444444444444444444444444444",
+ "head_ref": "feature/payments",
+ "base_ref": "main",
+ "html_url": "https://github.com/demo/shop/pull/4",
+ "author": "dev-d",
+ "files": [
+  {
+   "filename": "app/payments/client.py",
+   "status": "added",
+   "additions": 9,
+   "deletions": 0,
+   "patch": ""
+  }
+ ]
+}

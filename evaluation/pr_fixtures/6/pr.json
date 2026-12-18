@@ -1,0 +1,17 @@
+{
+ "title": "Search products (reviewed)",
+ "head_sha": "6666666666666666666666666666666666666666",
+ "head_ref": "feature/product-search",
+ "base_ref": "main",
+ "html_url": "https://github.com/demo/shop/pull/6",
+ "author": "dev-f",
+ "files": [
+  {
+   "filename": "app/db/products_repo.py",
+   "status": "added",
+   "additions": 12,
+   "deletions": 0,
+   "patch": ""
+  }
+ ]
+}

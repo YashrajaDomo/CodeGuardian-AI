@@ -1,0 +1,41 @@
+# Tracing <-> logs in Grafana (Explore):
+#   Jaeger: one scan = one trace (orchestrator -> A2A agents -> MCP servers). "Logs for this span" opens the matching
+#           log lines in Elasticsearch (query cg.trace_id).
+#   Elasticsearch "CodeGuardian logs": read-only user cg_grafana (created by monitoring/elk/setup-elasticsearch.sh);
+#           every log line's cg.trace_id links back to the trace in Jaeger. Only works with `--profile elk` running.
+apiVersion: 1
+datasources:
+  - name: Jaeger
+    uid: jaeger
+    type: jaeger
+    access: proxy
+    url: http://jaeger:16686
+    editable: false
+    jsonData:
+      tracesToLogsV2:
+        datasourceUid: codeguardian-logs
+        spanStartTimeShift: "-5m"
+        spanEndTimeShift: "5m"
+        filterByTraceID: false
+        filterBySpanID: false
+        customQuery: true
+        query: 'cg.trace_id:"$${__trace.traceId}"'
+  - name: CodeGuardian logs
+    uid: codeguardian-logs
+    type: elasticsearch
+    access: proxy
+    url: http://elasticsearch:9200
+    editable: false
+    basicAuth: true
+    basicAuthUser: cg_grafana
+    secureJsonData:
+      basicAuthPassword: $GRAFANA_ES_PASSWORD
+    jsonData:
+      index: codeguardian-logs
+      timeField: "@timestamp"
+      logMessageField: cg.msg
+      logLevelField: cg.level
+      dataLinks:
+        - field: cg.trace_id
+          url: "$${__value.raw}"
+          datasourceUid: jaeger

@@ -1,0 +1,5 @@
+label,scan_id,prompt,rag,model,precision,recall,f1,tp,fp,fn,vuln_recall,severity_accuracy,citation_coverage,tokens,duration_s,missed,false_positives,chosen
+p13-azure-prompt-v1-rag-on,scan-441367839ebb,v1,True,azure-openai:gpt-5-nano (deployment chat),1.0,0.96,0.98,24,0,1,1.0,1.0,1.0,47389,100.53,GT-10,,False
+p13-azure-prompt-v2-rag-on,scan-dfb8fe6cb61a,v2,True,azure-openai:gpt-5-nano (deployment chat),1.0,0.96,0.98,24,0,1,1.0,1.0,1.0,48906,76.98,GT-10,,True
+p13-azure-prompt-v1-rag-off,scan-8d568fd098f5,v1,False,azure-openai:gpt-5-nano (deployment chat),1.0,0.96,0.98,24,0,1,1.0,0.958,0.0,46048,55.94,GT-23,,False
+p13-azure-prompt-v2-rag-off,scan-577875fd05a8,v2,False,azure-openai:gpt-5-nano (deployment chat),1.0,0.92,0.958,23,0,2,1.0,1.0,0.0,47034,51.05,GT-10;GT-23,,False

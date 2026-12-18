@@ -1,0 +1,4 @@
+{"title": "Add order lookup by customer", "head_sha": "1111111111111111111111111111111111111111",
+ "head_ref": "feature/order-lookup", "base_ref": "main", "html_url": "https://github.com/demo/shop/pull/1",
+ "author": "dev-a",
+ "files": [{"filename": "app/db/orders_repo.py", "status": "added", "additions": 7, "deletions": 0, "patch": ""}]}

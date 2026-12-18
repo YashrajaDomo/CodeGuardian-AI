@@ -1,0 +1,11 @@
+label,scan_id,prompt,rag,model,precision,recall,f1,tp,fp,fn,vuln_recall,severity_accuracy
+phase5-baseline,scan-d4277d0ca09a,v2,True,heuristic-mock,0.862,1.0,0.926,25,4,0,1.0,1.0
+phase6-validated,scan-fc3e61446565,v2,True,heuristic-mock,1.0,1.0,1.0,25,0,0,1.0,1.0
+phase6-validated-all-6-tools,scan-b9c971fbd882,v2,True,heuristic-mock,1.0,1.0,1.0,25,0,0,1.0,1.0
+phase6-azure-gpt-5-nano,scan-a75dc62a5d80,v2,True,azure-openai:gpt-5-nano (deployment chat),0.657,0.92,0.767,23,12,2,1.0,0.957
+phase6-mock-after-dedupe-fix,scan-31e5e0241e27,v2,True,heuristic-mock,1.0,1.0,1.0,25,0,0,1.0,1.0
+phase6-azure-gpt-5-nano-dedupe,scan-09f8a8ed3b71,v2,True,azure-openai:gpt-5-nano (deployment chat),1.0,0.96,0.98,24,0,1,1.0,0.958
+p13-azure-prompt-v1-rag-on,scan-441367839ebb,v1,True,azure-openai:gpt-5-nano (deployment chat),1.0,0.96,0.98,24,0,1,1.0,1.0
+p13-azure-prompt-v2-rag-on,scan-dfb8fe6cb61a,v2,True,azure-openai:gpt-5-nano (deployment chat),1.0,0.96,0.98,24,0,1,1.0,1.0
+p13-azure-prompt-v1-rag-off,scan-8d568fd098f5,v1,False,azure-openai:gpt-5-nano (deployment chat),1.0,0.96,0.98,24,0,1,1.0,0.958
+p13-azure-prompt-v2-rag-off,scan-577875fd05a8,v2,False,azure-openai:gpt-5-nano (deployment chat),1.0,0.92,0.958,23,0,2,1.0,1.0

@@ -1,0 +1,4 @@
+# Static-analysis tools baked into the analysis-mcp image (semgrep lives in its own venv: it pins OpenTelemetry)
+bandit==1.9.4
+ruff==0.17.7
+pip-audit==2.10.1

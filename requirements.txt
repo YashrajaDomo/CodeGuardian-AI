@@ -1,0 +1,42 @@
+# Shared runtime dependencies (pinned to the versions validated in PROGRESS.md)
+pydantic==2.14.4
+pydantic-settings==2.16.4
+fastapi==0.168.0
+uvicorn==0.56.0
+httpx==0.29.0
+mcp[cli]==1.30.0
+langchain==1.6.0
+langchain-core==1.9.4
+langchain-openai==1.8.9
+langchain-mcp-adapters==0.3.1
+langgraph==1.3.3
+langgraph-checkpoint-sqlite==3.2.0
+azure-identity==1.27.1
+azure-search-documents==12.1.0
+azure-cosmos==4.17.1
+azure-storage-blob==12.31.1
+azure-keyvault-secrets==4.12.0
+openai==3.68.0
+jinja2==3.1.6
+reportlab==5.1.3
+pyjwt==2.15.1
+cryptography==51.0.1
+rank-bm25==0.2.2
+numpy==2.5.5
+chromadb==1.5.9
+# Phase 2: A2A, SSE, durable async checkpointer, Foundry Agent Service SDK
+a2a-sdk[http-server]==1.4.1
+sse-starlette==3.8.0
+aiosqlite==0.22.1
+azure-ai-projects==2.12.0
+# Phase 3: telemetry (Azure Monitor OpenTelemetry distro; OTel pinned to versions compatible with chromadb)
+azure-monitor-opentelemetry==1.8.12
+opentelemetry-api==1.45.3
+opentelemetry-exporter-otlp-common==0.66b3
+opentelemetry-exporter-otlp-proto-common==1.45.3
+opentelemetry-exporter-otlp-proto-grpc==1.45.3
+opentelemetry-instrumentation-asgi==0.66b3
+opentelemetry-instrumentation-fastapi==0.66b3
+opentelemetry-instrumentation-httpx==0.66b3
+opentelemetry-proto==1.45.3
+opentelemetry-sdk==1.45.3

@@ -1,0 +1,100 @@
+# CodeGuardian AI web UI: non-root nginx serving the SPA and proxying /api/ to the orchestrator.
+worker_processes auto;
+pid /tmp/nginx.pid;
+error_log /dev/stderr warn;
+
+events {
+  worker_connections 1024;
+}
+
+http {
+  include /etc/nginx/mime.types;
+  default_type application/octet-stream;
+  access_log /dev/stdout;
+  sendfile on;
+  tcp_nopush on;
+  keepalive_timeout 65;
+  server_tokens off;
+
+  client_body_temp_path /tmp/client_temp;
+  proxy_temp_path /tmp/proxy_temp;
+  fastcgi_temp_path /tmp/fastcgi_temp;
+  uwsgi_temp_path /tmp/uwsgi_temp;
+  scgi_temp_path /tmp/scgi_temp;
+
+  gzip on;
+  gzip_types text/plain text/css application/json application/javascript image/svg+xml;
+  gzip_min_length 1024;
+
+  resolver ${NGINX_LOCAL_RESOLVERS} valid=30s ipv6=off;
+
+  map $http_upgrade $connection_upgrade {
+    default upgrade;
+    "" "";
+  }
+
+  server {
+    listen 8081;
+    listen [::]:8081;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+
+    location = /health {
+      access_log off;
+      default_type application/json;
+      return 200 '{"status":"ok","service":"web-ui"}';
+    }
+
+    # API -> orchestrator (strip /api). SSE friendly: no buffering, long read timeout.
+    # API_UPSTREAM (env, default http://orchestrator:8080) is resolved per request, so the UI starts even
+    # before the orchestrator; Host = upstream host (required by Container Apps ingress), TLS SNI on.
+    location /api/ {
+      set $api_upstream ${API_UPSTREAM};
+      rewrite ^/api/(.*)$ /$1 break;
+      proxy_pass $api_upstream;
+      proxy_ssl_server_name on;
+      proxy_http_version 1.1;
+      proxy_set_header Host $proxy_host;
+      proxy_set_header X-Forwarded-Host $host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto $scheme;
+      proxy_set_header Connection "";
+      proxy_buffering off;
+      proxy_cache off;
+      proxy_read_timeout 3600s;
+      proxy_send_timeout 3600s;
+      chunked_transfer_encoding on;
+      add_header X-Accel-Buffering "no" always;
+      add_header X-Content-Type-Options "nosniff" always;
+      client_max_body_size 2m;
+    }
+
+    # Hashed build assets: cache forever.
+    location /assets/ {
+      expires 1y;
+      add_header Cache-Control "public, immutable" always;
+      add_header X-Content-Type-Options "nosniff" always;
+      try_files $uri =404;
+    }
+
+    # SPA history fallback; never cache index.html.
+    location / {
+      try_files $uri $uri/ /index.html;
+      add_header Cache-Control "no-cache" always;
+      add_header X-Content-Type-Options "nosniff" always;
+      add_header X-Frame-Options "DENY" always;
+      add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+      add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+      add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+    }
+  }
+}

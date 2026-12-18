@@ -1,0 +1,12 @@
+diff --git a/app/db/orders_repo.py b/app/db/orders_repo.py
+new file mode 100644
+--- /dev/null
++++ b/app/db/orders_repo.py
+@@ -0,0 +1,7 @@
++"""Order repository."""
++
++
++def find_orders(conn, customer):
++    cursor = conn.cursor()
++    cursor.execute("SELECT id, total FROM orders WHERE customer = '" + customer + "'")
++    return cursor.fetchall()

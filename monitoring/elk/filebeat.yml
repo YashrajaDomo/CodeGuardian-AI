@@ -1,0 +1,51 @@
+# Filebeat: ships the CodeGuardian services' JSON logs (stdout) to Elasticsearch (compose profile "elk").
+# Only the app containers are read; other projects on this Docker host and the monitoring containers are ignored.
+# Every app log line is JSON from common/logging.py: {"ts","level","logger","msg","correlation_id", ...extra fields}.
+# It is decoded under "cg.*", e.g. cg.correlation_id (the scan id that follows a scan across all agents).
+
+# Reads the Docker log files directly (no Docker API: autodiscover timed out whenever the engine was busy and then
+# missed recreated containers). Lines of other projects, monitoring containers and plain-text lines are dropped:
+# only JSON lines with app=codeguardian (common/logging.py) are kept, and service.name comes from their "service".
+filebeat.inputs:
+  - type: filestream
+    id: docker-containers
+    paths:
+      - "/var/lib/docker/containers/*/*-json.log"
+    parsers:
+      - container: ~
+    ignore_older: 48h
+    prospector.scanner.check_interval: 5s
+
+processors:
+  - decode_json_fields:
+      fields: ["message"]
+      target: "cg"
+      max_depth: 2
+      overwrite_keys: false
+      add_error_key: false
+  - drop_event:
+      when:
+        not:
+          equals:
+            cg.app: "codeguardian"
+  - copy_fields:
+      fields:
+        - from: cg.service
+          to: service.name
+      fail_on_error: false
+      ignore_missing: true
+  - drop_fields:
+      fields: ["cg.app", "cg.service"]
+      ignore_missing: true
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  username: "cg_filebeat"              # write-only user created by setup-elasticsearch.sh
+  password: "${FILEBEAT_PASSWORD}"
+  index: "codeguardian-logs"           # data stream; template + 7-day lifecycle from setup-elasticsearch.sh
+
+# The index template and lifecycle are managed by setup-elasticsearch.sh, not by Filebeat.
+setup.template.enabled: false
+setup.ilm.enabled: false
+logging.level: warning
+logging.to_stderr: true

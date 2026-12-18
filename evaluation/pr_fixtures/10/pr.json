@@ -1,0 +1,24 @@
+{
+ "title": "Add pricing formula support",
+ "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+ "head_ref": "feature/pricing-formula",
+ "base_ref": "main",
+ "html_url": "https://github.com/demo/shop/pull/10",
+ "author": "dev-j",
+ "files": [
+  {
+   "filename": "app/services/pricing.py",
+   "status": "added",
+   "additions": 6,
+   "deletions": 0,
+   "patch": ""
+  },
+  {
+   "filename": "README.md",
+   "status": "added",
+   "additions": 4,
+   "deletions": 0,
+   "patch": ""
+  }
+ ]
+}

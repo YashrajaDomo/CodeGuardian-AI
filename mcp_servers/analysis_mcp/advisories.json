@@ -1,0 +1,17 @@
+{
+  "_comment": "Offline fallback advisories (subset of public PyPA/OSV data) used only when pip-audit or network access is unavailable.",
+  "pyyaml": [
+    {"id": "CVE-2020-14343", "aliases": ["CVE-2020-14343"], "fixed": "5.4",
+     "summary": "PyYAML before 5.4 is susceptible to arbitrary code execution when processing untrusted YAML through full_load or the FullLoader."},
+    {"id": "CVE-2020-1747", "aliases": ["CVE-2020-1747"], "fixed": "5.3.1",
+     "summary": "PyYAML before 5.3.1 allows arbitrary code execution via full_load/FullLoader with untrusted input."}
+  ],
+  "requests": [
+    {"id": "CVE-2018-18074", "aliases": ["CVE-2018-18074"], "fixed": "2.20.0",
+     "summary": "Requests before 2.20.0 sends the Authorization header to a different host on an HTTPS-to-HTTP redirect."}
+  ],
+  "jinja2": [
+    {"id": "CVE-2019-10906", "aliases": ["CVE-2019-10906"], "fixed": "2.10.1",
+     "summary": "Jinja2 before 2.10.1 allows a sandbox escape via str.format_map."}
+  ]
+}

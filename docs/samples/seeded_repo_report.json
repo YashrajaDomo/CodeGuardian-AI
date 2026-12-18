@@ -1,0 +1,1374 @@
+{
+  "schema_version": "1.0",
+  "scan": {
+    "scan_id": "scan-dfb8fe6cb61a",
+    "repo_url": "local:seeded_repo",
+    "repo_id": "local-seeded_repo-e7e12dcb9d",
+    "ref": null,
+    "commit": "local-bfac4a376635",
+    "mode": "full",
+    "scanned_at": "2026-12-14T08:32:46+00:00",
+    "model": "azure-openai:gpt-5-nano (deployment chat)",
+    "prompt_version": "v2",
+    "rag": true,
+    "baseline": false,
+    "errors": [],
+    "generated_at": "2026-12-14T08:32:47+00:00",
+    "tokens": {
+      "llm_calls": 33,
+      "prompt_tokens": 36129,
+      "completion_tokens": 12777,
+      "total_tokens": 48906
+    }
+  },
+  "scope": {
+    "files_total": 15,
+    "files_scanned": 15,
+    "files_skipped": [],
+    "llm_reviewed_files": [
+      "app/db/users.py",
+      "app/utils/serialization.py",
+      "app/services/reports.py",
+      "app/services/orders.py",
+      "tests/test_users.py",
+      "app/config.py",
+      "app/db/__init__.py",
+      "app/services/__init__.py"
+    ],
+    "tools": {
+      "cg-rules": "ok",
+      "ruff": "ok",
+      "bandit": "ok",
+      "gitleaks": "ok",
+      "pip-audit": "ok",
+      "semgrep": "ok"
+    },
+    "tool_calls": 17,
+    "llm_calls": 8,
+    "hallucinations_dropped": 1,
+    "partial": false,
+    "injection_markers": [],
+    "duration_s": 76.98,
+    "knowledge_sources": [
+      "Beulix Engineering Coding Standards (sample)",
+      "CodeGuardian Remediation Patterns",
+      "JavaScript / Node.js Secure Coding Guide (OWASP Cheat Sheet Series digest)",
+      "MITRE CWE (selected entries)",
+      "OWASP Top 10 (2021)",
+      "Python Secure Coding Guide (OWASP Cheat Sheet Series digest)"
+    ],
+    "limits": {
+      "MAX_FILES": 200,
+      "MAX_TOKENS_PER_FILE": 6000,
+      "MAX_LLM_FILES": 8,
+      "MAX_TOOL_CALLS": 400,
+      "SCAN_TIMEOUT_SECONDS": 600,
+      "MAX_TOKENS_PER_SCAN": 400000,
+      "MAX_FILE_KB": 1000
+    }
+  },
+  "findings": [
+    {
+      "id": "CG-0001",
+      "category": "vulnerability",
+      "severity": "critical",
+      "title": "Hard-coded credential",
+      "file_path": "app/config.py",
+      "start_line": 5,
+      "end_line": 5,
+      "evidence": "DATABASE_PASSWORD = \"Tr******************\"",
+      "explanation": "A credential is embedded in source code; anyone with repository access can use it and it cannot be rotated without a code change. 'DATABASE_PASSWORD' is assigned a literal credential.",
+      "rule_id": "CG-PY-006",
+      "cwe": "CWE-798",
+      "owasp": "A07:2021 Identification and Authentication Failures",
+      "suggested_fix": "Remove the secret from source, rotate it, and load it from Key Vault or an environment variable.",
+      "confidence": 0.8,
+      "validated": true,
+      "tools": [
+        "bandit",
+        "cg-rules",
+        "gitleaks",
+        "llm-review"
+      ],
+      "concept": "hardcoded-secret",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-798 Use of Hard-coded Credentials",
+          "url": "https://cwe.mitre.org/"
+        },
+        {
+          "source": "OWASP Top 10 (2021)",
+          "title": "A07:2021 Identification and Authentication Failures",
+          "url": "https://owasp.org/Top10/"
+        }
+      ],
+      "fingerprint": "6db1e25364477f57c0c9",
+      "status": "existing",
+      "validation_note": "Hard-coded secret found in source: DATABASE_PASSWORD = \"Tr0ub4dor-prod-2024!\" at lines 5-5. This is a literal credential in app/config.py, CWE-798. The credential is in code and can be exfiltrated if the repository is leaked or accessed by an attacker.",
+      "fix_example": "DB_PASSWORD = os.environ[\"DB_PASSWORD\"]",
+      "extra": {
+        "related_rules": [
+          "B105",
+          "CG-PY-006",
+          "generic-api-key"
+        ],
+        "llm_titles": [
+          "Hard-coded database password in config",
+          "Hard-coded JWT signing secret in config"
+        ]
+      }
+    },
+    {
+      "id": "CG-0002",
+      "category": "vulnerability",
+      "severity": "critical",
+      "title": "Possible hard-coded credential",
+      "file_path": "app/config.py",
+      "start_line": 6,
+      "end_line": 6,
+      "evidence": "JWT_SIGNING_SECRET = \"9f******************************\"",
+      "explanation": "A credential literal is assigned in source code (Bandit hard-coded password check).",
+      "rule_id": "B105",
+      "cwe": "CWE-798",
+      "owasp": "A07:2021 Identification and Authentication Failures",
+      "suggested_fix": "Remove the secret from source, rotate it, and load it from Key Vault or an environment variable.",
+      "confidence": 0.65,
+      "validated": true,
+      "tools": [
+        "bandit"
+      ],
+      "concept": "hardcoded-secret",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-798 Use of Hard-coded Credentials",
+          "url": "https://cwe.mitre.org/"
+        },
+        {
+          "source": "OWASP Top 10 (2021)",
+          "title": "A07:2021 Identification and Authentication Failures",
+          "url": "https://owasp.org/Top10/"
+        }
+      ],
+      "fingerprint": "30be889bed1f2cc58507",
+      "status": "existing",
+      "validation_note": "Code shows a hard-coded secret in app/config.py: JWT_SIGNING_SECRET = \"9f2c7a1e5b8d4f3a6c0e2b7d9a1f4c8e\" at line 6. This is a genuine hard-coded credential (Bandit B105). No evidence of runtime mitigation like parameterization or use of a secret store. While the secret value itself is not derived from user input, exposure of the code or repository access could reveal the credential; thus the issue is real. Attacker-controlled data does not reach this secret via normal runtime data flow (the path is not tainted), hence reachable is false.",
+      "fix_example": "DB_PASSWORD = os.environ[\"DB_PASSWORD\"]",
+      "extra": {
+        "confidence": "MEDIUM",
+        "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html"
+      }
+    },
+    {
+      "id": "CG-0003",
+      "category": "vulnerability",
+      "severity": "critical",
+      "title": "SQL query built with string formatting",
+      "file_path": "app/db/users.py",
+      "start_line": 14,
+      "end_line": 14,
+      "evidence": "    cursor.execute(query)",
+      "explanation": "The SQL statement is assembled with string formatting/concatenation; if any interpolated value is user-controlled an attacker can change the query.",
+      "rule_id": "CG-PY-001",
+      "cwe": "CWE-89",
+      "owasp": "A03:2021 Injection",
+      "suggested_fix": "Use parameterised queries; never build SQL with string formatting.",
+      "confidence": 0.7,
+      "validated": true,
+      "tools": [
+        "bandit",
+        "semgrep",
+        "cg-rules"
+      ],
+      "concept": "sql-injection",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-89 Improper Neutralization of Special Elements used in an SQL Command (SQL Injection)",
+          "url": "https://cwe.mitre.org/"
+        },
+        {
+          "source": "Python Secure Coding Guide (OWASP Cheat Sheet Series digest)",
+          "title": "Building SQL queries safely in Python",
+          "url": "https://cheatsheetseries.owasp.org/"
+        }
+      ],
+      "fingerprint": "9992006493a31f3cb813",
+      "status": "existing",
+      "validation_note": "Vulnerability exists: find_user_by_name builds query with f-string including user-controlled name (line 13-15) and search_users uses % formatting with term/order (line 18-21). Both directly interpolate input into SQL, enabling injection if data comes from user. The code contains a safe parameterized example in get_user_by_id (line 32) but does not mitigate the vulnerable paths. No mitigations present in static_analysis mitigations list.",
+      "fix_example": "cursor.execute(\"SELECT * FROM users WHERE name = ?\", (name,))",
+      "extra": {
+        "related_rules": [
+          "B608",
+          "CG-PY-001",
+          "cg-sql-injection-format"
+        ]
+      }
+    },
+    {
+      "id": "CG-0004",
+      "category": "vulnerability",
+      "severity": "critical",
+      "title": "SQL query built with string formatting",
+      "file_path": "app/db/users.py",
+      "start_line": 20,
+      "end_line": 20,
+      "evidence": "    cursor.execute(\"SELECT id, name FROM users WHERE name LIKE '%%%s%%' ORDER BY %s\" % (term, order))",
+      "explanation": "The SQL statement is assembled with string formatting/concatenation; if any interpolated value is user-controlled an attacker can change the query.",
+      "rule_id": "CG-PY-001",
+      "cwe": "CWE-89",
+      "owasp": "A03:2021 Injection",
+      "suggested_fix": "Use parameterised queries; never build SQL with string formatting.",
+      "confidence": 0.8,
+      "validated": true,
+      "tools": [
+        "semgrep",
+        "bandit",
+        "cg-rules"
+      ],
+      "concept": "sql-injection",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-89 Improper Neutralization of Special Elements used in an SQL Command (SQL Injection)",
+          "url": "https://cwe.mitre.org/"
+        },
+        {
+          "source": "Python Secure Coding Guide (OWASP Cheat Sheet Series digest)",
+          "title": "Building SQL queries safely in Python",
+          "url": "https://cheatsheetseries.owasp.org/"
+        }
+      ],
+      "fingerprint": "d747dc43d9ed949eaaaa",
+      "status": "existing",
+      "validation_note": "The reported vulnerability exists: search_users uses cursor.execute with string formatting: \"SELECT id, name FROM users WHERE name LIKE '%%%s%%' ORDER BY %s\" % (term, order) on line 20. The static_analysis marks tainted inputs (term, order) as sources, making this path reachable. No mitigations are present in static_analysis.mitigations; other examples show similar issue (line 32 uses parameterized query, but line 20 does not).",
+      "fix_example": "cursor.execute(\"SELECT * FROM users WHERE name = ?\", (name,))",
+      "extra": {
+        "related_rules": [
+          "B608",
+          "CG-PY-001",
+          "cg-sql-injection-format"
+        ]
+      }
+    },
+    {
+      "id": "CG-0005",
+      "category": "vulnerability",
+      "severity": "critical",
+      "title": "Shell command built from dynamic input",
+      "file_path": "app/services/reports.py",
+      "start_line": 9,
+      "end_line": 9,
+      "evidence": "    os.system(\"gzip -k \" + EXPORT_DIR + \"/\" + filename)",
+      "explanation": "A shell command is executed with dynamic content; shell metacharacters in the input allow arbitrary command execution.",
+      "rule_id": "CG-PY-002",
+      "cwe": "CWE-78",
+      "owasp": "A03:2021 Injection",
+      "suggested_fix": "Pass an argument list to subprocess without shell=True and validate inputs against an allow-list.",
+      "confidence": 0.8,
+      "validated": true,
+      "tools": [
+        "semgrep",
+        "bandit",
+        "cg-rules"
+      ],
+      "concept": "command-injection",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-78 Improper Neutralization of Special Elements used in an OS Command (OS Command Injection)",
+          "url": "https://cwe.mitre.org/"
+        },
+        {
+          "source": "Beulix Engineering Coding Standards (sample)",
+          "title": "ORG-SEC-004 No shell execution with dynamic input",
+          "url": "internal://standards/coding-standards-v1"
+        }
+      ],
+      "fingerprint": "3ed4c30e9a19b9714e5c",
+      "status": "existing",
+      "validation_note": "The code concatenates user-controlled filename into a shell command in os.system(\"gzip -k \" + EXPORT_DIR + \"/\" + filename) on line 9. With EXPORT_DIR fixed, the filename comes from external input (static_analysis tainted: 'filename'), making command injection possible if filename contains shell metacharacters. No sanitization or parameterization is present; no use of shell=False. Similar past decisions cite the same pattern.",
+      "fix_example": "subprocess.run([\"convert\", src, dst], check=True)",
+      "extra": {
+        "related_rules": [
+          "B605",
+          "CG-PY-002",
+          "cg-os-system"
+        ]
+      }
+    },
+    {
+      "id": "CG-0006",
+      "category": "vulnerability",
+      "severity": "critical",
+      "title": "Shell command built from dynamic input",
+      "file_path": "app/services/reports.py",
+      "start_line": 13,
+      "end_line": 13,
+      "evidence": "    output = subprocess.check_output(f\"pandoc {src} -t {fmt}\", shell=True)",
+      "explanation": "A shell command is executed with dynamic content; shell metacharacters in the input allow arbitrary command execution.",
+      "rule_id": "CG-PY-002",
+      "cwe": "CWE-78",
+      "owasp": "A03:2021 Injection",
+      "suggested_fix": "Pass an argument list to subprocess without shell=True and validate inputs against an allow-list.",
+      "confidence": 0.83,
+      "validated": true,
+      "tools": [
+        "semgrep",
+        "bandit",
+        "cg-rules"
+      ],
+      "concept": "command-injection",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-78 Improper Neutralization of Special Elements used in an OS Command (OS Command Injection)",
+          "url": "https://cwe.mitre.org/"
+        },
+        {
+          "source": "Beulix Engineering Coding Standards (sample)",
+          "title": "ORG-SEC-004 No shell execution with dynamic input",
+          "url": "internal://standards/coding-standards-v1"
+        }
+      ],
+      "fingerprint": "6a9c23cc05551300e8a5",
+      "status": "existing",
+      "validation_note": "The code invokes subprocess.check_output with a crafted f-string and shell=True in convert_report(src, fmt) (lines 12-14). This constructs a shell command using dynamic inputs (src, fmt) that can be manipulated by an attacker. Static analysis marks tainted sources (src, fmt) and the evidence matches a known CWE-78 path; no sanitization or parameterization is used. The command execution path is live via user-controlled data.",
+      "fix_example": "subprocess.run([\"convert\", src, dst], check=True)",
+      "extra": {
+        "related_rules": [
+          "B602",
+          "CG-PY-002",
+          "cg-subprocess-shell-true"
+        ]
+      }
+    },
+    {
+      "id": "CG-0007",
+      "category": "vulnerability",
+      "severity": "critical",
+      "title": "Insecure deserialisation",
+      "file_path": "app/utils/serialization.py",
+      "start_line": 7,
+      "end_line": 7,
+      "evidence": "    return pickle.loads(blob)",
+      "explanation": "Deserialising untrusted bytes with pickle/marshal/yaml.load can execute arbitrary code.",
+      "rule_id": "CG-PY-004",
+      "cwe": "CWE-502",
+      "owasp": "A08:2021 Software and Data Integrity Failures",
+      "suggested_fix": "Do not unpickle untrusted data; use JSON or a schema-validated format (yaml.safe_load for YAML).",
+      "confidence": 0.77,
+      "validated": true,
+      "tools": [
+        "semgrep",
+        "bandit",
+        "cg-rules",
+        "llm-review"
+      ],
+      "concept": "insecure-deserialization",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-502 Deserialization of Untrusted Data",
+          "url": "https://cwe.mitre.org/"
+        },
+        {
+          "source": "CodeGuardian Remediation Patterns",
+          "title": "Fix insecure deserialisation",
+          "url": "internal://codeguardian/remediation-patterns"
+        }
+      ],
+      "fingerprint": "ae94419baa03b8a905d8",
+      "status": "existing",
+      "validation_note": "Code loads untrusted data via pickle.loads at app/utils/serialization.py:7, 'load_session'. Using pickle to deserialize data is a well-known insecure-deserialization pattern that can lead to arbitrary code execution when input is attacker-controlled. There are no mitigations evident (no usedforsecurity, no sandbox or validation). The function is a potential path for user-controlled data to reach the vulnerability.",
+      "fix_example": "data = json.loads(payload)",
+      "extra": {
+        "related_rules": [
+          "B301",
+          "CG-PY-004",
+          "cg-pickle-load"
+        ],
+        "llm_titles": [
+          "Insecure deserialisation"
+        ]
+      }
+    },
+    {
+      "id": "CG-0008",
+      "category": "bug",
+      "severity": "major",
+      "title": "Possible None dereference",
+      "file_path": "app/services/orders.py",
+      "start_line": 20,
+      "end_line": 20,
+      "evidence": "    return re.match(r\"ORD-(\\d+)\", code).group(1)",
+      "explanation": "The call can return None (no match / missing key) but its result is dereferenced directly, raising AttributeError. re.match() returns None when nothing matches.",
+      "rule_id": "CG-PY-103",
+      "cwe": "CWE-476",
+      "owasp": null,
+      "suggested_fix": "Check for None before dereferencing the result.",
+      "confidence": 0.78,
+      "validated": true,
+      "tools": [
+        "cg-rules"
+      ],
+      "concept": "null-dereference",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-476 NULL Pointer Dereference",
+          "url": "https://cwe.mitre.org/"
+        },
+        {
+          "source": "CodeGuardian Remediation Patterns",
+          "title": "Fix None dereference",
+          "url": "internal://codeguardian/remediation-patterns"
+        }
+      ],
+      "fingerprint": "7d55265008680fc43a07",
+      "status": "existing",
+      "validation_note": "Issue exists: parse_order_code returns re.match(...).group(1) without checking for None; re.match may return None when no ORD- prefix or digits. This is at lines 19-21. Attacker-controlled data (code) can reach it via parse_order_code usage.",
+      "fix_example": "m = re.match(p, s)\nif m is None:\n    raise ValueError('bad input')",
+      "extra": {}
+    },
+    {
+      "id": "CG-0009",
+      "category": "bug",
+      "severity": "major",
+      "title": "Off-by-one loop bound",
+      "file_path": "app/services/orders.py",
+      "start_line": 25,
+      "end_line": 25,
+      "evidence": "    for i in range(len(items) + 1):",
+      "explanation": "The loop iterates to len(x) inclusive, so the last iteration indexes past the end and raises IndexError. range(len(items) + 1) indexes items[len(items)].",
+      "rule_id": "CG-PY-101",
+      "cwe": "CWE-193",
+      "owasp": null,
+      "suggested_fix": "Iterate over range(len(x)) or directly over the sequence.",
+      "confidence": 0.78,
+      "validated": true,
+      "tools": [
+        "cg-rules"
+      ],
+      "concept": "off-by-one",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-193 Off-by-one Error",
+          "url": "https://cwe.mitre.org/"
+        },
+        {
+          "source": "CodeGuardian Remediation Patterns",
+          "title": "Fix off-by-one loop",
+          "url": "internal://codeguardian/remediation-patterns"
+        }
+      ],
+      "fingerprint": "351fd706f165fb700f54",
+      "status": "existing",
+      "validation_note": "Evidence shows a loop bound of range(len(items) + 1) at lines 25-27 that accesses items[i] last when i == len(items). This is an off-by-one bug; the path is reachable via total_quantity calling with user-controlled items; no mitigation present in static_analysis.",
+      "fix_example": "for item in items: ...",
+      "extra": {}
+    },
+    {
+      "id": "CG-0010",
+      "category": "vulnerability",
+      "severity": "major",
+      "title": "Weak hash algorithm (MD5/SHA-1)",
+      "file_path": "app/utils/serialization.py",
+      "start_line": 11,
+      "end_line": 11,
+      "evidence": "    return hashlib.md5(password.encode()).hexdigest()",
+      "explanation": "MD5 and SHA-1 are broken for security purposes (collisions, fast brute force of passwords).",
+      "rule_id": "CG-PY-005",
+      "cwe": "CWE-327",
+      "owasp": "A02:2021 Cryptographic Failures",
+      "suggested_fix": "Use SHA-256+ for integrity and a slow KDF (bcrypt/scrypt/argon2/PBKDF2) for passwords.",
+      "confidence": 0.77,
+      "validated": true,
+      "tools": [
+        "semgrep",
+        "bandit",
+        "cg-rules"
+      ],
+      "concept": "weak-hash",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-327 Use of a Broken or Risky Cryptographic Algorithm",
+          "url": "https://cwe.mitre.org/"
+        },
+        {
+          "source": "CodeGuardian Remediation Patterns",
+          "title": "Fix weak password hashing",
+          "url": "internal://codeguardian/remediation-patterns"
+        }
+      ],
+      "fingerprint": "4901cb27b44661904422",
+      "status": "existing",
+      "validation_note": "The code uses MD5 hashing in hash_password (line 11) and in cache_key (line 15). MD5 is cryptographically broken for password storage and data integrity due to collisions and fast brute-forcing; attacker-controlled input (password or payload) can be hashed. No mitigations present in static_analysis (mitigations: []) and lines show direct usage of weak hash functions.",
+      "fix_example": "hashlib.pbkdf2_hmac(\"sha256\", pw.encode(), salt, 600_000)",
+      "extra": {
+        "related_rules": [
+          "B324",
+          "CG-PY-005",
+          "cg-weak-hash"
+        ]
+      }
+    },
+    {
+      "id": "CG-0011",
+      "category": "vulnerability",
+      "severity": "major",
+      "title": "Vulnerable dependency pyyaml 5.3.1 (CVE-2020-14343)",
+      "file_path": "requirements.txt",
+      "start_line": 1,
+      "end_line": 1,
+      "evidence": "PyYAML==5.3.1",
+      "explanation": "pyyaml 5.3.1 has known vulnerabilities (CVE-2020-14343). A vulnerability was discovered in the PyYAML library in versions before 5.4, where it is susceptible to arbitrary code execution when it processes untrusted YAML files through the full_load method or with the FullLoader loader. Applications that use the library to process untrusted input may be vuln",
+      "rule_id": "PYSEC-2021-142",
+      "cwe": "CWE-1035",
+      "owasp": "A06:2021 Vulnerable and Outdated Components",
+      "suggested_fix": "Upgrade pyyaml to 5.4 or later.",
+      "confidence": 0.75,
+      "validated": true,
+      "tools": [
+        "pip-audit"
+      ],
+      "concept": "vulnerable-dependency",
+      "citations": [
+        {
+          "source": "CodeGuardian Remediation Patterns",
+          "title": "Fix vulnerable dependency",
+          "url": "internal://codeguardian/remediation-patterns"
+        },
+        {
+          "source": "OWASP Top 10 (2021)",
+          "title": "A06:2021 Vulnerable and Outdated Components",
+          "url": "https://owasp.org/Top10/"
+        }
+      ],
+      "fingerprint": "f4b37194451275c7bff4",
+      "status": "existing",
+      "validation_note": "Code shows PyYAML==5.3.1 in requirements.txt (start_line 1). PyYAML 5.3.1 is vulnerable per CVE-2020-14343 for unsafe YAML loading; without mitigations in static_analysis (mitigations: []), the issue is genuine and could be triggered if an attacker can influence the dependency specification.",
+      "fix_example": "pyyaml>=5.4",
+      "extra": {
+        "advisories": [
+          "PYSEC-2021-142",
+          "PYSEC-2021-142"
+        ],
+        "aliases": [
+          "CVE-2020-14343"
+        ],
+        "fix_versions": [
+          "5.4"
+        ]
+      }
+    },
+    {
+      "id": "CG-0012",
+      "category": "bug",
+      "severity": "minor",
+      "title": "Resource opened without being closed",
+      "file_path": "app/services/orders.py",
+      "start_line": 31,
+      "end_line": 31,
+      "evidence": "    fh = open(EXPORT_FILE, \"w\")",
+      "explanation": "The resource is opened outside a context manager and never closed, leaking file descriptors or connections. 'fh' from open() is never closed.",
+      "rule_id": "CG-PY-102",
+      "cwe": "CWE-772",
+      "owasp": null,
+      "suggested_fix": "Use a context manager so the resource is always released.",
+      "confidence": 0.8,
+      "validated": true,
+      "tools": [
+        "ruff",
+        "cg-rules"
+      ],
+      "concept": "resource-leak",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-772 Missing Release of Resource after Effective Lifetime",
+          "url": "https://cwe.mitre.org/"
+        },
+        {
+          "source": "CodeGuardian Remediation Patterns",
+          "title": "Fix resource leak",
+          "url": "internal://codeguardian/remediation-patterns"
+        }
+      ],
+      "fingerprint": "8affa918646198be7e84",
+      "status": "existing",
+      "validation_note": "Evidence shows open(EXPORT_FILE, \"w\") at lines 31, with no corresponding close or context manager; this path can be triggered by calling export_orders, and the file descriptor leak is not mitigated.",
+      "fix_example": "with open(path) as fh:\n    data = fh.read()",
+      "extra": {
+        "related_rules": [
+          "CG-PY-102",
+          "SIM115"
+        ]
+      }
+    },
+    {
+      "id": "CG-0013",
+      "category": "bug",
+      "severity": "minor",
+      "title": "Mutable default argument",
+      "file_path": "app/services/orders.py",
+      "start_line": 36,
+      "end_line": 36,
+      "evidence": "def add_item(item, basket=[]):",
+      "explanation": "Mutable default argument 'basket' persists across calls; create new list if None.",
+      "rule_id": "CG-PY-104",
+      "cwe": "CWE-1188",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "suggested_fix": "def add_item(item, basket=None):\n    if basket is None:\n        basket = []\n    basket.append(item)\n    return basket",
+      "confidence": 0.7,
+      "validated": true,
+      "tools": [
+        "ruff",
+        "cg-rules"
+      ],
+      "concept": "mutable-default",
+      "citations": [
+        {
+          "source": "CodeGuardian Remediation Patterns",
+          "title": "Fix mutable default argument",
+          "url": "internal://codeguardian/remediation-patterns"
+        },
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-1188 Initialization of a Resource with an Insecure Default",
+          "url": "https://cwe.mitre.org/"
+        }
+      ],
+      "fingerprint": "206231d23cc14b703fd9",
+      "status": "existing",
+      "validation_note": "Mutable default argument detected: def add_item(item, basket=[]): initializes a default list that is reused across calls (lines 36-38). This is a classic bug (mutable default) and a reachable path since add_item can be invoked with user data. No mitigation present (no None/default handling) in the snippet.",
+      "fix_example": "def f(items=None):\n    items = [] if items is None else items",
+      "extra": {
+        "related_rules": [
+          "B006",
+          "CG-PY-104"
+        ]
+      }
+    },
+    {
+      "id": "CG-0014",
+      "category": "error",
+      "severity": "minor",
+      "title": "Exception silently swallowed",
+      "file_path": "app/services/reports.py",
+      "start_line": 24,
+      "end_line": 25,
+      "evidence": "    except Exception:\n        pass",
+      "explanation": "The exception handler discards the error, hiding failures and making debugging impossible. Exception caught and discarded.",
+      "rule_id": "CG-PY-105",
+      "cwe": "CWE-390",
+      "owasp": null,
+      "suggested_fix": "Catch specific exceptions and log or re-raise them; never silently pass.",
+      "confidence": 0.77,
+      "validated": true,
+      "tools": [
+        "bandit",
+        "cg-rules"
+      ],
+      "concept": "swallowed-exception",
+      "citations": [
+        {
+          "source": "Python Secure Coding Guide (OWASP Cheat Sheet Series digest)",
+          "title": "Robust error handling in Python",
+          "url": "https://cheatsheetseries.owasp.org/"
+        },
+        {
+          "source": "CodeGuardian Remediation Patterns",
+          "title": "Fix swallowed exception",
+          "url": "internal://codeguardian/remediation-patterns"
+        }
+      ],
+      "fingerprint": "d701cb25879f53d5ac7a",
+      "status": "existing",
+      "validation_note": "Code shows a bare except Exception: pass in delete_export (lines 22-25). This swallows errors from os.remove, potentially masking failures triggered by user-controlled input (filename passed to delete_export). The existence is confirmed by lines 22-25 and the evidence in the report. No mitigation present (no logging or re-raise), so not mitigated.",
+      "fix_example": "except ValueError as exc:\n    log.warning('bad value', exc_info=exc)",
+      "extra": {
+        "related_rules": [
+          "B110",
+          "CG-PY-105"
+        ]
+      }
+    },
+    {
+      "id": "CG-0015",
+      "category": "code_smell",
+      "severity": "info",
+      "title": "Unused import",
+      "file_path": "app/legacy/helpers.py",
+      "start_line": 2,
+      "end_line": 2,
+      "evidence": "import json",
+      "explanation": "The imported name is never used. 'json' imported but unused.",
+      "rule_id": "CG-PY-204",
+      "cwe": "CWE-1164",
+      "owasp": "A06:2021",
+      "suggested_fix": "Remove the unused import.",
+      "confidence": 0.75,
+      "validated": true,
+      "tools": [
+        "ruff",
+        "cg-rules"
+      ],
+      "concept": "unused-import",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-561 Dead Code and CWE-563 Unused Variable",
+          "url": "https://cwe.mitre.org/"
+        }
+      ],
+      "fingerprint": "dccb17c2dbef6744d107",
+      "status": "existing",
+      "validation_note": "Evidence shows an unused import: json imported at line 2 but never referenced in subsequent code (lines 7-21). The import is executed on module load, making it reachable by any import path that loads this module.",
+      "fix_example": null,
+      "extra": {
+        "related_rules": [
+          "CG-PY-204",
+          "F401"
+        ]
+      }
+    },
+    {
+      "id": "CG-0016",
+      "category": "code_smell",
+      "severity": "info",
+      "title": "Use of global statement",
+      "file_path": "app/legacy/helpers.py",
+      "start_line": 8,
+      "end_line": 8,
+      "evidence": "    global counter",
+      "explanation": "Mutable global state couples functions. global counter",
+      "rule_id": "CG-PY-207",
+      "cwe": "CWE-1108",
+      "owasp": "A03:2021",
+      "suggested_fix": "Avoid mutable globals; pass state explicitly or use a class.",
+      "confidence": 0.6,
+      "validated": true,
+      "tools": [
+        "ruff",
+        "cg-rules"
+      ],
+      "concept": "global-statement",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-1121 Excessive McCabe Cyclomatic Complexity",
+          "url": "https://cwe.mitre.org/"
+        }
+      ],
+      "fingerprint": "15ec873d595012365313",
+      "status": "existing",
+      "validation_note": "Code contains a global mutable variable 'counter' modified by increment_counter() using 'global counter' (lines 4-10). This is a code smell (global state). The path is reachable if the function is imported/called from external code (as a module API). No mitigation present (no parameterization, no encapsulation). Severity is info as it is a maintainability concern rather than a security flaw.",
+      "fix_example": null,
+      "extra": {
+        "related_rules": [
+          "CG-PY-207",
+          "PLW0603"
+        ]
+      }
+    },
+    {
+      "id": "CG-0017",
+      "category": "code_smell",
+      "severity": "info",
+      "title": "Unused local variable",
+      "file_path": "app/legacy/helpers.py",
+      "start_line": 15,
+      "end_line": 15,
+      "evidence": "    shouted = cleaned.upper()",
+      "explanation": "The variable is assigned but never read. Local variable 'shouted' is never used.",
+      "rule_id": "CG-PY-205",
+      "cwe": "CWE-563",
+      "owasp": null,
+      "suggested_fix": "Remove the variable or use it.",
+      "confidence": 0.7,
+      "validated": true,
+      "tools": [
+        "ruff",
+        "cg-rules"
+      ],
+      "concept": "unused-variable",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-561 Dead Code and CWE-563 Unused Variable",
+          "url": "https://cwe.mitre.org/"
+        }
+      ],
+      "fingerprint": "f3c25996096a3198199b",
+      "status": "existing",
+      "validation_note": "The code assigns shouted = cleaned.upper() on line 15 but never uses 'shouted' afterward; normalise_name returns cleaned.title() on line 16. The binding occurs with user-controlled input (name) via normalise_name, so the issue is reachable. No mitigation is present.",
+      "fix_example": null,
+      "extra": {
+        "related_rules": [
+          "CG-PY-205",
+          "F841"
+        ]
+      }
+    },
+    {
+      "id": "CG-0018",
+      "category": "code_smell",
+      "severity": "info",
+      "title": "Too many parameters",
+      "file_path": "app/legacy/helpers.py",
+      "start_line": 19,
+      "end_line": 19,
+      "evidence": "def build_profile(first, last, email, phone, city, country, zip_code, age):",
+      "explanation": "Many parameters signal a missing abstraction. 'build_profile' takes 8 parameters (max 5).",
+      "rule_id": "CG-PY-202",
+      "cwe": "CWE-1064",
+      "owasp": "A02:2021",
+      "suggested_fix": "Group related parameters into a dataclass or config object.",
+      "confidence": 0.7,
+      "validated": true,
+      "tools": [
+        "ruff",
+        "cg-rules"
+      ],
+      "concept": "too-many-params",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-1121 Excessive McCabe Cyclomatic Complexity",
+          "url": "https://cwe.mitre.org/"
+        }
+      ],
+      "fingerprint": "2f5d27cfe18d5f580989",
+      "status": "existing",
+      "validation_note": "Code shows build_profile defined with eight parameters on lines 19-21. This is a known code-smell (too many parameters) per the evidence and concept; the function is part of the module and can be invoked with external input (lines 19-21). No mitigations (parameterization or abstraction) are present (mitigated: false). The issue is a structural smell rather than a vulnerability, so severity is info.",
+      "fix_example": null,
+      "extra": {
+        "related_rules": [
+          "CG-PY-202",
+          "PLR0913"
+        ]
+      }
+    },
+    {
+      "id": "CG-0019",
+      "category": "code_smell",
+      "severity": "info",
+      "title": "Non-PEP 8 name",
+      "file_path": "app/legacy/helpers.py",
+      "start_line": 24,
+      "end_line": 24,
+      "evidence": "def ProcessData(values):",
+      "explanation": "Inconsistent naming hurts readability. Function 'ProcessData' should be snake_case.",
+      "rule_id": "CG-PY-209",
+      "cwe": "CWE-1099",
+      "owasp": null,
+      "suggested_fix": "Follow PEP 8 naming: snake_case functions, CapWords classes.",
+      "confidence": 0.7,
+      "validated": true,
+      "tools": [
+        "ruff",
+        "cg-rules"
+      ],
+      "concept": "naming",
+      "citations": [
+        {
+          "source": "Beulix Engineering Coding Standards (sample)",
+          "title": "ORG-QUAL-002 Naming conventions",
+          "url": "internal://standards/coding-standards-v1"
+        }
+      ],
+      "fingerprint": "7bd1874d20084571e5ee",
+      "status": "existing",
+      "validation_note": "Code shows a non-PEP 8 function name: def ProcessData(values): at line 24. This is a code smell (naming) and is reachable since the function could be invoked by user-controlled data. No mitigations present.",
+      "fix_example": null,
+      "extra": {
+        "related_rules": [
+          "CG-PY-209",
+          "N802"
+        ]
+      }
+    },
+    {
+      "id": "CG-0020",
+      "category": "code_smell",
+      "severity": "info",
+      "title": "Unreachable code",
+      "file_path": "app/legacy/helpers.py",
+      "start_line": 32,
+      "end_line": 32,
+      "evidence": "    print(\"unreachable\")",
+      "explanation": "Code after return/raise never executes. Statement after return/raise is unreachable.",
+      "rule_id": "CG-PY-208",
+      "cwe": "CWE-561",
+      "owasp": null,
+      "suggested_fix": "Remove unreachable code after return/raise.",
+      "confidence": 0.65,
+      "validated": true,
+      "tools": [
+        "cg-rules"
+      ],
+      "concept": "dead-code",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-561 Dead Code and CWE-563 Unused Variable",
+          "url": "https://cwe.mitre.org/"
+        }
+      ],
+      "fingerprint": "c08ee09ddaedd5c580e9",
+      "status": "existing",
+      "validation_note": "Unreachable code present: in legacy_status, a print(\"unreachable\") line (32) comes after a return in all paths. Since the function returns before reaching that line, the code is dead; the path with the print is not reachable. Evidence: lines 28-33 show the if/return and the subsequent print. No input-dependent path makes that line execute.",
+      "fix_example": null,
+      "extra": {}
+    },
+    {
+      "id": "CG-0021",
+      "category": "code_smell",
+      "severity": "info",
+      "title": "High cyclomatic complexity",
+      "file_path": "app/legacy/helpers.py",
+      "start_line": 35,
+      "end_line": 35,
+      "evidence": "def classify(value, kind, strict):",
+      "explanation": "Many branches make the function hard to test. 'classify' has cyclomatic complexity 15 (max 10).",
+      "rule_id": "CG-PY-203",
+      "cwe": "CWE-1121",
+      "owasp": null,
+      "suggested_fix": "Reduce branching: extract helpers, use lookup tables or early returns.",
+      "confidence": 0.65,
+      "validated": true,
+      "tools": [
+        "ruff",
+        "cg-rules"
+      ],
+      "concept": "complexity",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-1121 Excessive McCabe Cyclomatic Complexity",
+          "url": "https://cwe.mitre.org/"
+        },
+        {
+          "source": "Beulix Engineering Coding Standards (sample)",
+          "title": "ORG-QUAL-001 Function size and complexity",
+          "url": "internal://standards/coding-standards-v1"
+        }
+      ],
+      "fingerprint": "b4ec69aa05619137d003",
+      "status": "existing",
+      "validation_note": "Evidence shows the classify function (lines 35-60) has a long chain of elif branches for kind values ('a'..'l'), increasing cyclomatic complexity (reported as 15). The code path is driven by user-controlled 'kind' input, so the high complexity path is reachable. Additionally, the snippet ends with an incomplete else: block, indicating a syntax/structure issue that exacerbates maintainability. No mitigations (parameterisation, allow-list) are present in the snippet.",
+      "fix_example": null,
+      "extra": {
+        "related_rules": [
+          "C901",
+          "CG-PY-203",
+          "PLR0912"
+        ]
+      }
+    },
+    {
+      "id": "CG-0022",
+      "category": "code_smell",
+      "severity": "info",
+      "title": "Excessively deep nesting",
+      "file_path": "app/legacy/helpers.py",
+      "start_line": 72,
+      "end_line": 72,
+      "evidence": "                    if record[key] == value:",
+      "explanation": "Deeply nested blocks are hard to follow. Nesting depth 5 in 'find_matching' (max 4).",
+      "rule_id": "CG-PY-211",
+      "cwe": "CWE-1124",
+      "owasp": "A01:2021",
+      "suggested_fix": "Flatten nesting with guard clauses and helper functions.",
+      "confidence": 0.6,
+      "validated": true,
+      "tools": [
+        "cg-rules"
+      ],
+      "concept": "deep-nesting",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-1121 Excessive McCabe Cyclomatic Complexity",
+          "url": "https://cwe.mitre.org/"
+        }
+      ],
+      "fingerprint": "e5d0be927cd06b0cee86",
+      "status": "existing",
+      "validation_note": "The code contains a nested chain in find_matching: for record in records -> if record -> if key in record -> if record[key] -> if record[key] == value, which is a 4-level nesting (depth 4). This is a code smell (excessive nesting) present at lines 68-73 in the excerpt, matching the finding's description. No mitigation is shown in the snippet.",
+      "fix_example": null,
+      "extra": {}
+    },
+    {
+      "id": "CG-0023",
+      "category": "code_smell",
+      "severity": "info",
+      "title": "Duplicated code block",
+      "file_path": "app/legacy/helpers.py",
+      "start_line": 87,
+      "end_line": 87,
+      "evidence": "def summarize_refunds(rows):",
+      "explanation": "The same logic is implemented more than once. 'summarize_refunds' duplicates 'summarize_sales' (app/legacy/helpers.py:77).",
+      "rule_id": "CG-PY-210",
+      "cwe": "CWE-1041",
+      "owasp": "A03:2021",
+      "suggested_fix": "Extract the duplicated logic into a shared helper.",
+      "confidence": 0.65,
+      "validated": true,
+      "tools": [
+        "cg-rules"
+      ],
+      "concept": "duplicate-code",
+      "citations": [
+        {
+          "source": "MITRE CWE (selected entries)",
+          "title": "CWE-561 Dead Code and CWE-563 Unused Variable",
+          "url": "https://cwe.mitre.org/"
+        }
+      ],
+      "fingerprint": "83c9085328f5580a9dff",
+      "status": "existing",
+      "validation_note": "The code defines summarize_sales (line 77) and summarize_refunds (line 87) performing identical logic to accumulate total, count, and average over rows. Evidence lines show same loop and calculation; both functions return total, count, average. This is a genuine duplicate code smell that is reachable when either function is invoked. No mitigation present in static_analysis (mitigations: []), and no parameterization or differencing present.",
+      "fix_example": null,
+      "extra": {}
+    },
+    {
+      "id": "CG-0024",
+      "category": "code_smell",
+      "severity": "info",
+      "title": "Function is too long",
+      "file_path": "app/legacy/helpers.py",
+      "start_line": 97,
+      "end_line": 97,
+      "evidence": "def generate_legacy_report(data):",
+      "explanation": "Long functions are hard to read, test and change. 'generate_legacy_report' has 54 statements (max 50).",
+      "rule_id": "CG-PY-201",
+      "cwe": null,
+      "owasp": null,
+      "suggested_fix": "Split the function into smaller, single-purpose functions.",
+      "confidence": 0.77,
+      "validated": true,
+      "tools": [
+        "ruff",
+        "cg-rules"
+      ],
+      "concept": "long-function",
+      "citations": [
+        {
+          "source": "Beulix Engineering Coding Standards (sample)",
+          "title": "ORG-QUAL-001 Function size and complexity",
+          "url": "internal://standards/coding-standards-v1"
+        },
+        {
+          "source": "Python Secure Coding Guide (OWASP Cheat Sheet Series digest)",
+          "title": "Robust error handling in Python",
+          "url": "https://cheatsheetseries.owasp.org/"
+        }
+      ],
+      "fingerprint": "425d0ae16eee2d5ae2d5",
+      "status": "existing",
+      "validation_note": "The code shows a dedicated long function generate_legacy_report(data) spanning lines 97-122. It constructs a report by appending many lines to a list, indicating high cyclomatic and line-count; lines 101-122 demonstrate many data.get usage. With 26+ lines of body here and likely more across the file, this likely exceeds a typical 50-statement threshold (cited in evidence). This is a recognized code_smell (long function) with no detected mitigations.",
+      "fix_example": null,
+      "extra": {
+        "related_rules": [
+          "CG-PY-201",
+          "PLR0915"
+        ]
+      }
+    }
+  ],
+  "suppressed": [],
+  "fixed": [],
+  "rejected_count": 4,
+  "rejected": [
+    {
+      "title": "SQL query built with string formatting",
+      "file_path": "app/db/users.py",
+      "line": 26,
+      "tools": [
+        "semgrep",
+        "bandit",
+        "cg-rules"
+      ],
+      "reason": "deterministic: the query/command is built only from constants; no user-controlled input reaches it"
+    },
+    {
+      "title": "Hard-coded credential",
+      "file_path": "tests/test_users.py",
+      "line": 4,
+      "tools": [
+        "bandit",
+        "cg-rules"
+      ],
+      "reason": "deterministic: test code (fixture values are not production secrets or attack surface)"
+    },
+    {
+      "title": "Weak hash algorithm (MD5/SHA-1)",
+      "file_path": "app/utils/serialization.py",
+      "line": 15,
+      "tools": [
+        "semgrep",
+        "cg-rules"
+      ],
+      "reason": "deterministic: usedforsecurity=False marks a non-security hash use"
+    },
+    {
+      "title": "Non-cryptographic random generator",
+      "file_path": "app/utils/tips.py",
+      "line": 8,
+      "tools": [
+        "bandit",
+        "cg-rules"
+      ],
+      "reason": "deterministic: random value is not used in a security context"
+    }
+  ],
+  "removed_by_validation": [],
+  "validation": {
+    "status": "approved",
+    "defects": [],
+    "warnings": [
+      {
+        "code": "judgement",
+        "message": "Explanation and fix are consistent with evidence: global mutable state is a code smell; recommended fix (avoid mutable globals, pass state explicitly or use a class) is appropriate; wording is clear.",
+        "finding_id": "CG-0016"
+      },
+      {
+        "code": "judgement",
+        "message": "Explanation aligns with evidence of an unused local variable; fix (remove or use the variable) is appropriate; wording clear.",
+        "finding_id": "CG-0017"
+      },
+      {
+        "code": "judgement",
+        "message": "Evidence/explanation indicate too many parameters; fix to group parameters into a dataclass or config object is appropriate; wording clear.",
+        "finding_id": "CG-0018"
+      },
+      {
+        "code": "judgement",
+        "message": "Non-PEP 8 name: evidence and explanation reflect naming inconsistency; fix to snake_case is appropriate; wording clear.",
+        "finding_id": "CG-0019"
+      },
+      {
+        "code": "judgement",
+        "message": "Unreachable code: explanation states code after return/raise is unreachable; though evidence shows a print, the fix (remove unreachable code after return/raise) is typical; wording clear.",
+        "finding_id": "CG-0020"
+      },
+      {
+        "code": "judgement",
+        "message": "High cyclomatic complexity: explanation matches; fix to reduce branching is appropriate; wording clear.",
+        "finding_id": "CG-0021"
+      },
+      {
+        "code": "judgement",
+        "message": "Excessively deep nesting: explanation and fix (guard clauses, flatten nesting) are appropriate; wording clear.",
+        "finding_id": "CG-0022"
+      },
+      {
+        "code": "judgement",
+        "message": "Duplicated code block: explanation and fix (extract shared helper) are appropriate; wording clear.",
+        "finding_id": "CG-0023"
+      },
+      {
+        "code": "judgement",
+        "message": "Function is too long: explanation and fix (split into smaller functions) are appropriate; wording clear.",
+        "finding_id": "CG-0024"
+      }
+    ],
+    "checks": [
+      {
+        "name": "required_fields",
+        "passed": true,
+        "details": "24 findings ok"
+      },
+      {
+        "name": "paths_exist",
+        "passed": true,
+        "details": "24 findings ok"
+      },
+      {
+        "name": "line_ranges",
+        "passed": true,
+        "details": "24 findings ok"
+      },
+      {
+        "name": "evidence_matches",
+        "passed": true,
+        "details": "24 findings ok"
+      },
+      {
+        "name": "summary_counts",
+        "passed": true,
+        "details": "24 findings ok"
+      },
+      {
+        "name": "no_duplicates",
+        "passed": true,
+        "details": "24 findings ok"
+      },
+      {
+        "name": "reference_format",
+        "passed": true,
+        "details": "24 findings ok"
+      },
+      {
+        "name": "id_format",
+        "passed": true,
+        "details": "24 findings ok"
+      },
+      {
+        "name": "severity_consistency",
+        "passed": true,
+        "details": "24 findings ok"
+      },
+      {
+        "name": "citations_known",
+        "passed": true,
+        "details": "24 findings ok"
+      },
+      {
+        "name": "secrets_masked",
+        "passed": true,
+        "details": "24 findings ok"
+      },
+      {
+        "name": "llm_judgement",
+        "passed": false,
+        "details": "9 warning(s)"
+      }
+    ],
+    "validator": "local-report-validator",
+    "validated_at": "2026-12-14T08:32:55+00:00"
+  },
+  "appendix": {
+    "limitations": [
+      "Static analysis combined with LLM reasoning; no dynamic testing (DAST) or penetration testing was performed.",
+      "Primary language is Python; other languages receive secret and dependency scanning only.",
+      "Findings are limited to the files and size limits listed in Scope and method.",
+      "LLM explanations are validated for evidence, but human review is still required before acting on them."
+    ],
+    "config": {
+      "prompt_version": "v2",
+      "rag_enabled": true,
+      "rag_top_k": 5,
+      "use_mocks": false
+    }
+  },
+  "summary": {
+    "total": 24,
+    "by_severity": {
+      "critical": 7,
+      "major": 4,
+      "minor": 3,
+      "info": 10
+    },
+    "by_category": {
+      "vulnerability": 9,
+      "bug": 4,
+      "code_smell": 10,
+      "error": 1
+    },
+    "risk_rating": "Critical",
+    "blocking": 11,
+    "new": 0,
+    "existing": 24,
+    "fixed": 0,
+    "suppressed": 0
+  },
+  "top_risky_files": [
+    {
+      "file": "app/services/reports.py",
+      "score": 22.0,
+      "findings": 3
+    },
+    {
+      "file": "app/config.py",
+      "score": 20.0,
+      "findings": 2
+    },
+    {
+      "file": "app/db/users.py",
+      "score": 20.0,
+      "findings": 2
+    },
+    {
+      "file": "app/utils/serialization.py",
+      "score": 15.0,
+      "findings": 2
+    },
+    {
+      "file": "app/services/orders.py",
+      "score": 14.0,
+      "findings": 4
+    }
+  ],
+  "dependencies": [
+    "CG-0011"
+  ],
+  "secrets": [
+    "CG-0001",
+    "CG-0002"
+  ],
+  "code_quality": {
+    "smells": [
+      "CG-0015",
+      "CG-0016",
+      "CG-0017",
+      "CG-0018",
+      "CG-0019",
+      "CG-0020",
+      "CG-0021",
+      "CG-0022",
+      "CG-0023",
+      "CG-0024"
+    ],
+    "by_concept": {
+      "unused-import": 1,
+      "global-statement": 1,
+      "unused-variable": 1,
+      "too-many-params": 1,
+      "naming": 1,
+      "dead-code": 1,
+      "complexity": 1,
+      "deep-nesting": 1,
+      "duplicate-code": 1,
+      "long-function": 1
+    },
+    "files_with_smells": 1
+  },
+  "recommendations": {
+    "fix_first": [
+      "CG-0001",
+      "CG-0002",
+      "CG-0003",
+      "CG-0004",
+      "CG-0005",
+      "CG-0006",
+      "CG-0007"
+    ],
+    "fix_next": [
+      "CG-0008",
+      "CG-0009",
+      "CG-0010",
+      "CG-0011"
+    ],
+    "backlog": [
+      "CG-0012",
+      "CG-0013",
+      "CG-0014",
+      "CG-0015",
+      "CG-0016",
+      "CG-0017",
+      "CG-0018",
+      "CG-0019",
+      "CG-0020",
+      "CG-0021",
+      "CG-0022",
+      "CG-0023",
+      "CG-0024"
+    ]
+  }
+}

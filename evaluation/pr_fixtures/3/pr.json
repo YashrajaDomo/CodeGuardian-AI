@@ -1,0 +1,17 @@
+{
+ "title": "Add export via shell tool",
+ "head_sha": "3333333333333333333333333333333333333333",
+ "head_ref": "feature/export",
+ "base_ref": "main",
+ "html_url": "https://github.com/demo/shop/pull/3",
+ "author": "dev-c",
+ "files": [
+  {
+   "filename": "app/services/export_tool.py",
+   "status": "added",
+   "additions": 7,
+   "deletions": 0,
+   "patch": ""
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+diff --git a/app/services/basket.py b/app/services/basket.py
+new file mode 100644
+--- /dev/null
++++ b/app/services/basket.py
+@@ -0,0 +1,6 @@
++"""Basket helpers."""
++
++
++def add_item(item, basket=[]):
++    basket.append(item)
++    return basket

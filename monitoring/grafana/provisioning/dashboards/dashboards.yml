@@ -1,0 +1,11 @@
+# Grafana loads every JSON file in /var/lib/grafana/dashboards (mounted from monitoring/grafana/dashboards)
+# into the folder "CodeGuardian". Sources (grafana.com): 14282 cAdvisor, 1860 Node Exporter Full, 3662 Prometheus 2.0 Overview.
+apiVersion: 1
+providers:
+  - name: codeguardian
+    folder: CodeGuardian
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards

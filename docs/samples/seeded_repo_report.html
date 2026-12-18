@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeGuardian AI report · local:seeded_repo</title>
+<style>
+:root{--bg:#060914;--bg2:#0b1024;--glass:rgba(255,255,255,.055);--glass-b:rgba(255,255,255,.12);--ink:#e6edf7;--muted:#94a3b8;
+--cyan:#22d3ee;--violet:#a78bfa;--crit:#ff4d6d;--major:#ff9f1c;--minor:#ffd60a;--info:#4cc9f0;--ok:#34d399;--code:#0a0f1f;
+--shadow:0 10px 40px rgba(0,0,0,.45)}
+[data-theme=light]{--bg:#eef2fb;--bg2:#f8fafc;--glass:rgba(255,255,255,.7);--glass-b:rgba(15,23,42,.10);--ink:#0f172a;--muted:#475569;
+--code:#f1f5f9;--shadow:0 10px 30px rgba(15,23,42,.10);--cyan:#0891b2;--violet:#7c3aed;--minor:#ca8a04}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+background:radial-gradient(1200px 600px at 10% -10%,rgba(34,211,238,.18),transparent 60%),
+radial-gradient(900px 500px at 100% 0%,rgba(167,139,250,.18),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2));min-height:100vh}
+a{color:var(--cyan)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+.glass{background:var(--glass);border:1px solid var(--glass-b);border-radius:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+header.top{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:18px 22px;margin-bottom:18px}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:42px;height:42px;border-radius:12px;background:conic-gradient(from 210deg,var(--cyan),var(--violet),var(--cyan));display:grid;place-items:center;box-shadow:0 0 24px rgba(34,211,238,.45)}
+.logo svg{width:24px;height:24px}
+h1{font-size:20px;margin:0}
+.sub{color:var(--muted);font-size:12.5px}
+.btn{cursor:pointer;border:1px solid var(--glass-b);background:var(--glass);color:var(--ink);padding:8px 12px;border-radius:10px;font:inherit;transition:transform .15s,border-color .15s}
+.btn:hover{transform:translateY(-1px);border-color:var(--cyan)}
+.btn:focus-visible,.chip:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px}
+.kpi{padding:16px 18px;animation:rise .5s ease both}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.kpi .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.kpi:nth-child(2){animation-delay:.05s}.kpi:nth-child(3){animation-delay:.1s}.kpi:nth-child(4){animation-delay:.15s}.kpi:nth-child(5){animation-delay:.2s}.kpi:nth-child(6){animation-delay:.25s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+section.card{padding:18px 22px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h2 .n{color:var(--cyan);font-variant-numeric:tabular-nums}
+.sev{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border:1px solid}
+.sev.critical{color:var(--crit);border-color:color-mix(in srgb,var(--crit) 50%,transparent);background:color-mix(in srgb,var(--crit) 14%,transparent)}
+.sev.major{color:var(--major);border-color:color-mix(in srgb,var(--major) 50%,transparent);background:color-mix(in srgb,var(--major) 14%,transparent)}
+.sev.minor{color:var(--minor);border-color:color-mix(in srgb,var(--minor) 50%,transparent);background:color-mix(in srgb,var(--minor) 14%,transparent)}
+.sev.info{color:var(--info);border-color:color-mix(in srgb,var(--info) 50%,transparent);background:color-mix(in srgb,var(--info) 14%,transparent)}
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:rgba(148,163,184,.15)}
+.bar span{display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--glass-b);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{cursor:pointer;border:1px solid var(--glass-b);background:transparent;color:var(--ink);padding:5px 11px;border-radius:999px;font:inherit;font-size:12.5px}
+.chip[aria-pressed=true]{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset;background:color-mix(in srgb,var(--cyan) 12%,transparent)}
+input[type=search]{flex:1;min-width:200px;padding:7px 12px;border-radius:10px;border:1px solid var(--glass-b);background:var(--glass);color:var(--ink);font:inherit}
+details.f{border:1px solid var(--glass-b);border-radius:14px;margin-bottom:10px;background:color-mix(in srgb,var(--glass) 70%,transparent);transition:border-color .2s,transform .2s}
+details.f:hover{border-color:color-mix(in srgb,var(--violet) 60%,transparent);transform:translateY(-1px)}
+details.f[data-sev=critical]{border-left:3px solid var(--crit)}details.f[data-sev=major]{border-left:3px solid var(--major)}
+details.f[data-sev=minor]{border-left:3px solid var(--minor)}details.f[data-sev=info]{border-left:3px solid var(--info)}
+summary{cursor:pointer;list-style:none;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+summary::-webkit-details-marker{display:none}
+summary .t{font-weight:600;flex:1;min-width:240px}
+summary .loc{color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.body{padding:0 16px 14px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:12.5px;margin-bottom:8px}
+pre{margin:8px 0;padding:10px 12px;border-radius:10px;background:var(--code);border:1px solid var(--glass-b);overflow:auto;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.diff .del{color:var(--crit);display:block}.diff .add{color:var(--ok);display:block}
+.tag{font-size:11px;padding:1px 7px;border-radius:6px;border:1px solid var(--glass-b);color:var(--muted)}
+.tag.new{color:var(--cyan);border-color:var(--cyan)}
+.verdict{display:inline-flex;align-items:center;gap:8px;font-weight:800;padding:6px 14px;border-radius:12px;letter-spacing:.06em}
+.verdict.APPROVE,.verdict.approved{color:var(--ok);border:1px solid var(--ok);box-shadow:0 0 18px rgba(52,211,153,.35)}
+.verdict.BLOCK,.verdict.defects{color:var(--crit);border:1px solid var(--crit);box-shadow:0 0 18px rgba(255,77,109,.35)}
+.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+ul.clean{margin:0;padding-left:18px}
+.pass{color:var(--ok)}.fail{color:var(--crit)}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.chips,.btn,input{display:none}details.f{break-inside:avoid}details.f .body{display:block}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top glass">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#060914" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg></div>
+    <div><h1>CodeGuardian AI report</h1>
+      <div class="sub">local:seeded_repo · default branch · local-bfac4a · full scan · 2026-12-14T08:32:47+00:00</div></div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    
+    <a class="btn" href="scan-dfb8fe6cb61a.json" download>JSON</a><a class="btn" href="scan-dfb8fe6cb61a.pdf" download>PDF</a>
+    <button class="btn" id="theme" aria-label="Toggle light or dark theme">◐ Theme</button>
+  </div>
+</header>
+
+<div class="grid kpis">
+  <div class="kpi glass"><div class="l">Overall risk</div><div class="v">Critical</div></div>
+  <div class="kpi glass"><div class="l">Findings</div><div class="v">24</div></div>
+  <div class="kpi glass"><div class="l">Blocking</div><div class="v" style="color:var(--crit)">11</div></div>
+  <div class="kpi glass"><div class="l">New · existing · fixed</div><div class="v">0·24·0</div></div>
+  <div class="kpi glass"><div class="l">Suppressed</div><div class="v">0</div></div>
+  <div class="kpi glass"><div class="l">Validator rejected</div><div class="v">4</div></div>
+</div>
+
+<section class="card glass" aria-labelledby="s1">
+  <h2 id="s1"><span class="n">1</span> Executive summary</h2>
+  
+  <div class="bar" role="img" aria-label="Severity distribution">
+    <span style="width:29.166666666666668%;background:var(--crit)"></span><span style="width:16.666666666666668%;background:var(--major)"></span><span style="width:12.5%;background:var(--minor)"></span><span style="width:41.666666666666664%;background:var(--info)"></span>
+  </div>
+  <div class="grid two" style="margin-top:14px">
+    <table><tr><th>Severity</th><th>Count</th></tr>
+      <tr><td><span class="sev critical">critical</span></td><td>7</td></tr><tr><td><span class="sev major">major</span></td><td>4</td></tr><tr><td><span class="sev minor">minor</span></td><td>3</td></tr><tr><td><span class="sev info">info</span></td><td>10</td></tr></table>
+    <table><tr><th>Category</th><th>Count</th></tr>
+      <tr><td>vulnerability</td><td>9</td></tr><tr><td>bug</td><td>4</td></tr><tr><td>code smell</td><td>10</td></tr><tr><td>error</td><td>1</td></tr></table>
+  </div>
+  <p class="sub">Model: azure-openai:gpt-5-nano (deployment chat) · Tools: cg-rules (ok), ruff (ok), bandit (ok), gitleaks (ok), pip-audit (ok), semgrep (ok)</p>
+</section>
+
+<section class="card glass" aria-labelledby="s2">
+  <h2 id="s2"><span class="n">2</span> Scope and method</h2>
+  <div class="meta"><span>Files scanned: <b>15</b> of 15</span><span>Skipped: 0</span>
+  <span>LLM-reviewed: 8</span><span>Tool calls: 17</span><span>LLM calls: 8</span>
+  <span>Hallucinations dropped: 1</span><span>Duration: 76.98s</span></div>
+  <p class="sub">Knowledge sources: Beulix Engineering Coding Standards (sample), CodeGuardian Remediation Patterns, JavaScript / Node.js Secure Coding Guide (OWASP Cheat Sheet Series digest), MITRE CWE (selected entries), OWASP Top 10 (2021), Python Secure Coding Guide (OWASP Cheat Sheet Series digest)<br>Limits: MAX_FILES=200 MAX_TOKENS_PER_FILE=6000 MAX_LLM_FILES=8 MAX_TOOL_CALLS=400 SCAN_TIMEOUT_SECONDS=600 MAX_TOKENS_PER_SCAN=400000 MAX_FILE_KB=1000 </p>
+  
+</section>
+
+<section class="card glass" aria-labelledby="s3">
+  <h2 id="s3"><span class="n">3</span> Findings overview — top risky files</h2>
+  <table><tr><th>File</th><th>Risk score</th><th>Findings</th></tr>
+  <tr><td><code>app/services/reports.py</code></td><td>22.0</td><td>3</td></tr><tr><td><code>app/config.py</code></td><td>20.0</td><td>2</td></tr><tr><td><code>app/db/users.py</code></td><td>20.0</td><td>2</td></tr><tr><td><code>app/utils/serialization.py</code></td><td>15.0</td><td>2</td></tr><tr><td><code>app/services/orders.py</code></td><td>14.0</td><td>4</td></tr></table>
+</section>
+
+<section class="card glass" aria-labelledby="s4">
+  <h2 id="s4"><span class="n">4</span> Detailed findings</h2>
+  <div class="chips" role="toolbar" aria-label="Filter findings">
+    <button class="chip" data-filter="sev" data-value="critical" aria-pressed="true">critical (7)</button><button class="chip" data-filter="sev" data-value="major" aria-pressed="true">major (4)</button><button class="chip" data-filter="sev" data-value="minor" aria-pressed="true">minor (3)</button><button class="chip" data-filter="sev" data-value="info" aria-pressed="true">info (10)</button>
+    <button class="chip" data-filter="cat" data-value="vulnerability" aria-pressed="true">vulnerability</button><button class="chip" data-filter="cat" data-value="bug" aria-pressed="true">bug</button><button class="chip" data-filter="cat" data-value="error" aria-pressed="true">error</button><button class="chip" data-filter="cat" data-value="code_smell" aria-pressed="true">code smell</button>
+    <input type="search" id="q" placeholder="Search title, file, CWE…" aria-label="Search findings">
+  </div>
+  
+  <details class="f" data-sev="critical" data-cat="vulnerability" data-text="hard-coded credential app/config.py cwe-798 cg-0001" open>
+    <summary><span class="sev critical">critical</span><span class="t">CG-0001 · Hard-coded credential</span>
+      <span class="tag existing">existing</span><span class="loc">app/config.py:5</span></summary>
+    <div class="body">
+      <div class="meta"><span>vulnerability</span><span>confidence 0.80</span><span>CWE-798</span><span>A07:2021 Identification and Authentication Failures</span><span>tools: bandit, cg-rules, gitleaks, llm-review</span><span>rule CG-PY-006</span></div>
+      <pre aria-label="Evidence"><code>DATABASE_PASSWORD = &#34;Tr******************&#34;</code></pre>
+      <p>A credential is embedded in source code; anyone with repository access can use it and it cannot be rotated without a code change. &#39;DATABASE_PASSWORD&#39; is assigned a literal credential.</p>
+      <p><b>Suggested fix:</b> Remove the secret from source, rotate it, and load it from Key Vault or an environment variable.</p>
+      <pre class="diff" aria-label="Fix diff"><span class="del">- DATABASE_PASSWORD = &#34;Tr******************&#34;</span><span class="add">+ DB_PASSWORD = os.environ[&#34;DB_PASSWORD&#34;]</span></pre>
+      <p class="sub">Validation: Hard-coded secret found in source: DATABASE_PASSWORD = &#34;Tr0ub4dor-prod-2024!&#34; at lines 5-5. This is a literal credential in app/config.py, CWE-798. The credential is in code and can be exfiltrated if the repository is leaked or accessed by an attacker.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-798 Use of Hard-coded Credentials</a>; <a href="https://owasp.org/Top10/" rel="noopener">A07:2021 Identification and Authentication Failures</a></p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="critical" data-cat="vulnerability" data-text="possible hard-coded credential app/config.py cwe-798 cg-0002" open>
+    <summary><span class="sev critical">critical</span><span class="t">CG-0002 · Possible hard-coded credential</span>
+      <span class="tag existing">existing</span><span class="loc">app/config.py:6</span></summary>
+    <div class="body">
+      <div class="meta"><span>vulnerability</span><span>confidence 0.65</span><span>CWE-798</span><span>A07:2021 Identification and Authentication Failures</span><span>tools: bandit</span><span>rule B105</span></div>
+      <pre aria-label="Evidence"><code>JWT_SIGNING_SECRET = &#34;9f******************************&#34;</code></pre>
+      <p>A credential literal is assigned in source code (Bandit hard-coded password check).</p>
+      <p><b>Suggested fix:</b> Remove the secret from source, rotate it, and load it from Key Vault or an environment variable.</p>
+      <pre class="diff" aria-label="Fix diff"><span class="del">- JWT_SIGNING_SECRET = &#34;9f******************************&#34;</span><span class="add">+ DB_PASSWORD = os.environ[&#34;DB_PASSWORD&#34;]</span></pre>
+      <p class="sub">Validation: Code shows a hard-coded secret in app/config.py: JWT_SIGNING_SECRET = &#34;9f2c7a1e5b8d4f3a6c0e2b7d9a1f4c8e&#34; at line 6. This is a genuine hard-coded credential (Bandit B105). No evidence of runtime mitigation like parameterization or use of a secret store. While the secret value itself is not derived from user input, exposure of the code or repository access could reveal the credential; thus the issue is real. Attacker-controlled data does not reach this secret via normal runtime data flow (the path is not tainted), hence reachable is false.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-798 Use of Hard-coded Credentials</a>; <a href="https://owasp.org/Top10/" rel="noopener">A07:2021 Identification and Authentication Failures</a></p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="critical" data-cat="vulnerability" data-text="sql query built with string formatting app/db/users.py cwe-89 cg-0003" open>
+    <summary><span class="sev critical">critical</span><span class="t">CG-0003 · SQL query built with string formatting</span>
+      <span class="tag existing">existing</span><span class="loc">app/db/users.py:14</span></summary>
+    <div class="body">
+      <div class="meta"><span>vulnerability</span><span>confidence 0.70</span><span>CWE-89</span><span>A03:2021 Injection</span><span>tools: bandit, semgrep, cg-rules</span><span>rule CG-PY-001</span></div>
+      <pre aria-label="Evidence"><code>    cursor.execute(query)</code></pre>
+      <p>The SQL statement is assembled with string formatting/concatenation; if any interpolated value is user-controlled an attacker can change the query.</p>
+      <p><b>Suggested fix:</b> Use parameterised queries; never build SQL with string formatting.</p>
+      <pre class="diff" aria-label="Fix diff"><span class="del">-     cursor.execute(query)</span><span class="add">+ cursor.execute(&#34;SELECT * FROM users WHERE name = ?&#34;, (name,))</span></pre>
+      <p class="sub">Validation: Vulnerability exists: find_user_by_name builds query with f-string including user-controlled name (line 13-15) and search_users uses % formatting with term/order (line 18-21). Both directly interpolate input into SQL, enabling injection if data comes from user. The code contains a safe parameterized example in get_user_by_id (line 32) but does not mitigate the vulnerable paths. No mitigations present in static_analysis mitigations list.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-89 Improper Neutralization of Special Elements used in an SQL Command (SQL Injection)</a>; <a href="https://cheatsheetseries.owasp.org/" rel="noopener">Building SQL queries safely in Python</a></p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="critical" data-cat="vulnerability" data-text="sql query built with string formatting app/db/users.py cwe-89 cg-0004" open>
+    <summary><span class="sev critical">critical</span><span class="t">CG-0004 · SQL query built with string formatting</span>
+      <span class="tag existing">existing</span><span class="loc">app/db/users.py:20</span></summary>
+    <div class="body">
+      <div class="meta"><span>vulnerability</span><span>confidence 0.80</span><span>CWE-89</span><span>A03:2021 Injection</span><span>tools: semgrep, bandit, cg-rules</span><span>rule CG-PY-001</span></div>
+      <pre aria-label="Evidence"><code>    cursor.execute(&#34;SELECT id, name FROM users WHERE name LIKE &#39;%%%s%%&#39; ORDER BY %s&#34; % (term, order))</code></pre>
+      <p>The SQL statement is assembled with string formatting/concatenation; if any interpolated value is user-controlled an attacker can change the query.</p>
+      <p><b>Suggested fix:</b> Use parameterised queries; never build SQL with string formatting.</p>
+      <pre class="diff" aria-label="Fix diff"><span class="del">-     cursor.execute(&#34;SELECT id, name FROM users WHERE name LIKE &#39;%%%s%%&#39; ORDER BY %s&#34; % (term, order))</span><span class="add">+ cursor.execute(&#34;SELECT * FROM users WHERE name = ?&#34;, (name,))</span></pre>
+      <p class="sub">Validation: The reported vulnerability exists: search_users uses cursor.execute with string formatting: &#34;SELECT id, name FROM users WHERE name LIKE &#39;%%%s%%&#39; ORDER BY %s&#34; % (term, order) on line 20. The static_analysis marks tainted inputs (term, order) as sources, making this path reachable. No mitigations are present in static_analysis.mitigations; other examples show similar issue (line 32 uses parameterized query, but line 20 does not).</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-89 Improper Neutralization of Special Elements used in an SQL Command (SQL Injection)</a>; <a href="https://cheatsheetseries.owasp.org/" rel="noopener">Building SQL queries safely in Python</a></p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="critical" data-cat="vulnerability" data-text="shell command built from dynamic input app/services/reports.py cwe-78 cg-0005" open>
+    <summary><span class="sev critical">critical</span><span class="t">CG-0005 · Shell command built from dynamic input</span>
+      <span class="tag existing">existing</span><span class="loc">app/services/reports.py:9</span></summary>
+    <div class="body">
+      <div class="meta"><span>vulnerability</span><span>confidence 0.80</span><span>CWE-78</span><span>A03:2021 Injection</span><span>tools: semgrep, bandit, cg-rules</span><span>rule CG-PY-002</span></div>
+      <pre aria-label="Evidence"><code>    os.system(&#34;gzip -k &#34; + EXPORT_DIR + &#34;/&#34; + filename)</code></pre>
+      <p>A shell command is executed with dynamic content; shell metacharacters in the input allow arbitrary command execution.</p>
+      <p><b>Suggested fix:</b> Pass an argument list to subprocess without shell=True and validate inputs against an allow-list.</p>
+      <pre class="diff" aria-label="Fix diff"><span class="del">-     os.system(&#34;gzip -k &#34; + EXPORT_DIR + &#34;/&#34; + filename)</span><span class="add">+ subprocess.run([&#34;convert&#34;, src, dst], check=True)</span></pre>
+      <p class="sub">Validation: The code concatenates user-controlled filename into a shell command in os.system(&#34;gzip -k &#34; + EXPORT_DIR + &#34;/&#34; + filename) on line 9. With EXPORT_DIR fixed, the filename comes from external input (static_analysis tainted: &#39;filename&#39;), making command injection possible if filename contains shell metacharacters. No sanitization or parameterization is present; no use of shell=False. Similar past decisions cite the same pattern.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-78 Improper Neutralization of Special Elements used in an OS Command (OS Command Injection)</a>; ORG-SEC-004 No shell execution with dynamic input</p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="critical" data-cat="vulnerability" data-text="shell command built from dynamic input app/services/reports.py cwe-78 cg-0006" open>
+    <summary><span class="sev critical">critical</span><span class="t">CG-0006 · Shell command built from dynamic input</span>
+      <span class="tag existing">existing</span><span class="loc">app/services/reports.py:13</span></summary>
+    <div class="body">
+      <div class="meta"><span>vulnerability</span><span>confidence 0.83</span><span>CWE-78</span><span>A03:2021 Injection</span><span>tools: semgrep, bandit, cg-rules</span><span>rule CG-PY-002</span></div>
+      <pre aria-label="Evidence"><code>    output = subprocess.check_output(f&#34;pandoc {src} -t {fmt}&#34;, shell=True)</code></pre>
+      <p>A shell command is executed with dynamic content; shell metacharacters in the input allow arbitrary command execution.</p>
+      <p><b>Suggested fix:</b> Pass an argument list to subprocess without shell=True and validate inputs against an allow-list.</p>
+      <pre class="diff" aria-label="Fix diff"><span class="del">-     output = subprocess.check_output(f&#34;pandoc {src} -t {fmt}&#34;, shell=True)</span><span class="add">+ subprocess.run([&#34;convert&#34;, src, dst], check=True)</span></pre>
+      <p class="sub">Validation: The code invokes subprocess.check_output with a crafted f-string and shell=True in convert_report(src, fmt) (lines 12-14). This constructs a shell command using dynamic inputs (src, fmt) that can be manipulated by an attacker. Static analysis marks tainted sources (src, fmt) and the evidence matches a known CWE-78 path; no sanitization or parameterization is used. The command execution path is live via user-controlled data.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-78 Improper Neutralization of Special Elements used in an OS Command (OS Command Injection)</a>; ORG-SEC-004 No shell execution with dynamic input</p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="critical" data-cat="vulnerability" data-text="insecure deserialisation app/utils/serialization.py cwe-502 cg-0007" open>
+    <summary><span class="sev critical">critical</span><span class="t">CG-0007 · Insecure deserialisation</span>
+      <span class="tag existing">existing</span><span class="loc">app/utils/serialization.py:7</span></summary>
+    <div class="body">
+      <div class="meta"><span>vulnerability</span><span>confidence 0.77</span><span>CWE-502</span><span>A08:2021 Software and Data Integrity Failures</span><span>tools: semgrep, bandit, cg-rules, llm-review</span><span>rule CG-PY-004</span></div>
+      <pre aria-label="Evidence"><code>    return pickle.loads(blob)</code></pre>
+      <p>Deserialising untrusted bytes with pickle/marshal/yaml.load can execute arbitrary code.</p>
+      <p><b>Suggested fix:</b> Do not unpickle untrusted data; use JSON or a schema-validated format (yaml.safe_load for YAML).</p>
+      <pre class="diff" aria-label="Fix diff"><span class="del">-     return pickle.loads(blob)</span><span class="add">+ data = json.loads(payload)</span></pre>
+      <p class="sub">Validation: Code loads untrusted data via pickle.loads at app/utils/serialization.py:7, &#39;load_session&#39;. Using pickle to deserialize data is a well-known insecure-deserialization pattern that can lead to arbitrary code execution when input is attacker-controlled. There are no mitigations evident (no usedforsecurity, no sandbox or validation). The function is a potential path for user-controlled data to reach the vulnerability.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-502 Deserialization of Untrusted Data</a>; Fix insecure deserialisation</p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="major" data-cat="bug" data-text="possible none dereference app/services/orders.py cwe-476 cg-0008" >
+    <summary><span class="sev major">major</span><span class="t">CG-0008 · Possible None dereference</span>
+      <span class="tag existing">existing</span><span class="loc">app/services/orders.py:20</span></summary>
+    <div class="body">
+      <div class="meta"><span>bug</span><span>confidence 0.78</span><span>CWE-476</span><span>tools: cg-rules</span><span>rule CG-PY-103</span></div>
+      <pre aria-label="Evidence"><code>    return re.match(r&#34;ORD-(\d+)&#34;, code).group(1)</code></pre>
+      <p>The call can return None (no match / missing key) but its result is dereferenced directly, raising AttributeError. re.match() returns None when nothing matches.</p>
+      <p><b>Suggested fix:</b> Check for None before dereferencing the result.</p>
+      <pre class="diff" aria-label="Fix diff"><span class="del">-     return re.match(r&#34;ORD-(\d+)&#34;, code).group(1)</span><span class="add">+ m = re.match(p, s)</span><span class="add">+ if m is None:</span><span class="add">+     raise ValueError(&#39;bad input&#39;)</span></pre>
+      <p class="sub">Validation: Issue exists: parse_order_code returns re.match(...).group(1) without checking for None; re.match may return None when no ORD- prefix or digits. This is at lines 19-21. Attacker-controlled data (code) can reach it via parse_order_code usage.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-476 NULL Pointer Dereference</a>; Fix None dereference</p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="major" data-cat="bug" data-text="off-by-one loop bound app/services/orders.py cwe-193 cg-0009" >
+    <summary><span class="sev major">major</span><span class="t">CG-0009 · Off-by-one loop bound</span>
+      <span class="tag existing">existing</span><span class="loc">app/services/orders.py:25</span></summary>
+    <div class="body">
+      <div class="meta"><span>bug</span><span>confidence 0.78</span><span>CWE-193</span><span>tools: cg-rules</span><span>rule CG-PY-101</span></div>
+      <pre aria-label="Evidence"><code>    for i in range(len(items) + 1):</code></pre>
+      <p>The loop iterates to len(x) inclusive, so the last iteration indexes past the end and raises IndexError. range(len(items) + 1) indexes items[len(items)].</p>
+      <p><b>Suggested fix:</b> Iterate over range(len(x)) or directly over the sequence.</p>
+      <pre class="diff" aria-label="Fix diff"><span class="del">-     for i in range(len(items) + 1):</span><span class="add">+ for item in items: ...</span></pre>
+      <p class="sub">Validation: Evidence shows a loop bound of range(len(items) + 1) at lines 25-27 that accesses items[i] last when i == len(items). This is an off-by-one bug; the path is reachable via total_quantity calling with user-controlled items; no mitigation present in static_analysis.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-193 Off-by-one Error</a>; Fix off-by-one loop</p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="major" data-cat="vulnerability" data-text="weak hash algorithm (md5/sha-1) app/utils/serialization.py cwe-327 cg-0010" >
+    <summary><span class="sev major">major</span><span class="t">CG-0010 · Weak hash algorithm (MD5/SHA-1)</span>
+      <span class="tag existing">existing</span><span class="loc">app/utils/serialization.py:11</span></summary>
+    <div class="body">
+      <div class="meta"><span>vulnerability</span><span>confidence 0.77</span><span>CWE-327</span><span>A02:2021 Cryptographic Failures</span><span>tools: semgrep, bandit, cg-rules</span><span>rule CG-PY-005</span></div>
+      <pre aria-label="Evidence"><code>    return hashlib.md5(password.encode()).hexdigest()</code></pre>
+      <p>MD5 and SHA-1 are broken for security purposes (collisions, fast brute force of passwords).</p>
+      <p><b>Suggested fix:</b> Use SHA-256+ for integrity and a slow KDF (bcrypt/scrypt/argon2/PBKDF2) for passwords.</p>
+      <pre class="diff" aria-label="Fix diff"><span class="del">-     return hashlib.md5(password.encode()).hexdigest()</span><span class="add">+ hashlib.pbkdf2_hmac(&#34;sha256&#34;, pw.encode(), salt, 600_000)</span></pre>
+      <p class="sub">Validation: The code uses MD5 hashing in hash_password (line 11) and in cache_key (line 15). MD5 is cryptographically broken for password storage and data integrity due to collisions and fast brute-forcing; attacker-controlled input (password or payload) can be hashed. No mitigations present in static_analysis (mitigations: []) and lines show direct usage of weak hash functions.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-327 Use of a Broken or Risky Cryptographic Algorithm</a>; Fix weak password hashing</p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="major" data-cat="vulnerability" data-text="vulnerable dependency pyyaml 5.3.1 (cve-2020-14343) requirements.txt cwe-1035 cg-0011" >
+    <summary><span class="sev major">major</span><span class="t">CG-0011 · Vulnerable dependency pyyaml 5.3.1 (CVE-2020-14343)</span>
+      <span class="tag existing">existing</span><span class="loc">requirements.txt:1</span></summary>
+    <div class="body">
+      <div class="meta"><span>vulnerability</span><span>confidence 0.75</span><span>CWE-1035</span><span>A06:2021 Vulnerable and Outdated Components</span><span>tools: pip-audit</span><span>rule PYSEC-2021-142</span></div>
+      <pre aria-label="Evidence"><code>PyYAML==5.3.1</code></pre>
+      <p>pyyaml 5.3.1 has known vulnerabilities (CVE-2020-14343). A vulnerability was discovered in the PyYAML library in versions before 5.4, where it is susceptible to arbitrary code execution when it processes untrusted YAML files through the full_load method or with the FullLoader loader. Applications that use the library to process untrusted input may be vuln</p>
+      <p><b>Suggested fix:</b> Upgrade pyyaml to 5.4 or later.</p>
+      <pre class="diff" aria-label="Fix diff"><span class="del">- PyYAML==5.3.1</span><span class="add">+ pyyaml&gt;=5.4</span></pre>
+      <p class="sub">Validation: Code shows PyYAML==5.3.1 in requirements.txt (start_line 1). PyYAML 5.3.1 is vulnerable per CVE-2020-14343 for unsafe YAML loading; without mitigations in static_analysis (mitigations: []), the issue is genuine and could be triggered if an attacker can influence the dependency specification.</p>
+      <p class="sub">Sources: Fix vulnerable dependency; <a href="https://owasp.org/Top10/" rel="noopener">A06:2021 Vulnerable and Outdated Components</a></p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="minor" data-cat="bug" data-text="resource opened without being closed app/services/orders.py cwe-772 cg-0012" >
+    <summary><span class="sev minor">minor</span><span class="t">CG-0012 · Resource opened without being closed</span>
+      <span class="tag existing">existing</span><span class="loc">app/services/orders.py:31</span></summary>
+    <div class="body">
+      <div class="meta"><span>bug</span><span>confidence 0.80</span><span>CWE-772</span><span>tools: ruff, cg-rules</span><span>rule CG-PY-102</span></div>
+      <pre aria-label="Evidence"><code>    fh = open(EXPORT_FILE, &#34;w&#34;)</code></pre>
+      <p>The resource is opened outside a context manager and never closed, leaking file descriptors or connections. &#39;fh&#39; from open() is never closed.</p>
+      <p><b>Suggested fix:</b> Use a context manager so the resource is always released.</p>
+      <pre class="diff" aria-label="Fix diff"><span class="del">-     fh = open(EXPORT_FILE, &#34;w&#34;)</span><span class="add">+ with open(path) as fh:</span><span class="add">+     data = fh.read()</span></pre>
+      <p class="sub">Validation: Evidence shows open(EXPORT_FILE, &#34;w&#34;) at lines 31, with no corresponding close or context manager; this path can be triggered by calling export_orders, and the file descriptor leak is not mitigated.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-772 Missing Release of Resource after Effective Lifetime</a>; Fix resource leak</p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="minor" data-cat="bug" data-text="mutable default argument app/services/orders.py cwe-1188 cg-0013" >
+    <summary><span class="sev minor">minor</span><span class="t">CG-0013 · Mutable default argument</span>
+      <span class="tag existing">existing</span><span class="loc">app/services/orders.py:36</span></summary>
+    <div class="body">
+      <div class="meta"><span>bug</span><span>confidence 0.70</span><span>CWE-1188</span><span>A05:2021 Security Misconfiguration</span><span>tools: ruff, cg-rules</span><span>rule CG-PY-104</span></div>
+      <pre aria-label="Evidence"><code>def add_item(item, basket=[]):</code></pre>
+      <p>Mutable default argument &#39;basket&#39; persists across calls; create new list if None.</p>
+      <p><b>Suggested fix:</b> def add_item(item, basket=None):
+    if basket is None:
+        basket = []
+    basket.append(item)
+    return basket</p>
+      <pre class="diff" aria-label="Fix diff"><span class="del">- def add_item(item, basket=[]):</span><span class="add">+ def f(items=None):</span><span class="add">+     items = [] if items is None else items</span></pre>
+      <p class="sub">Validation: Mutable default argument detected: def add_item(item, basket=[]): initializes a default list that is reused across calls (lines 36-38). This is a classic bug (mutable default) and a reachable path since add_item can be invoked with user data. No mitigation present (no None/default handling) in the snippet.</p>
+      <p class="sub">Sources: Fix mutable default argument; <a href="https://cwe.mitre.org/" rel="noopener">CWE-1188 Initialization of a Resource with an Insecure Default</a></p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="minor" data-cat="error" data-text="exception silently swallowed app/services/reports.py cwe-390 cg-0014" >
+    <summary><span class="sev minor">minor</span><span class="t">CG-0014 · Exception silently swallowed</span>
+      <span class="tag existing">existing</span><span class="loc">app/services/reports.py:24-25</span></summary>
+    <div class="body">
+      <div class="meta"><span>error</span><span>confidence 0.77</span><span>CWE-390</span><span>tools: bandit, cg-rules</span><span>rule CG-PY-105</span></div>
+      <pre aria-label="Evidence"><code>    except Exception:
+        pass</code></pre>
+      <p>The exception handler discards the error, hiding failures and making debugging impossible. Exception caught and discarded.</p>
+      <p><b>Suggested fix:</b> Catch specific exceptions and log or re-raise them; never silently pass.</p>
+      <pre class="diff" aria-label="Fix diff"><span class="del">-     except Exception:</span><span class="del">-         pass</span><span class="add">+ except ValueError as exc:</span><span class="add">+     log.warning(&#39;bad value&#39;, exc_info=exc)</span></pre>
+      <p class="sub">Validation: Code shows a bare except Exception: pass in delete_export (lines 22-25). This swallows errors from os.remove, potentially masking failures triggered by user-controlled input (filename passed to delete_export). The existence is confirmed by lines 22-25 and the evidence in the report. No mitigation present (no logging or re-raise), so not mitigated.</p>
+      <p class="sub">Sources: <a href="https://cheatsheetseries.owasp.org/" rel="noopener">Robust error handling in Python</a>; Fix swallowed exception</p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="info" data-cat="code_smell" data-text="unused import app/legacy/helpers.py cwe-1164 cg-0015" >
+    <summary><span class="sev info">info</span><span class="t">CG-0015 · Unused import</span>
+      <span class="tag existing">existing</span><span class="loc">app/legacy/helpers.py:2</span></summary>
+    <div class="body">
+      <div class="meta"><span>code smell</span><span>confidence 0.75</span><span>CWE-1164</span><span>A06:2021</span><span>tools: ruff, cg-rules</span><span>rule CG-PY-204</span></div>
+      <pre aria-label="Evidence"><code>import json</code></pre>
+      <p>The imported name is never used. &#39;json&#39; imported but unused.</p>
+      <p><b>Suggested fix:</b> Remove the unused import.</p>
+      
+      <p class="sub">Validation: Evidence shows an unused import: json imported at line 2 but never referenced in subsequent code (lines 7-21). The import is executed on module load, making it reachable by any import path that loads this module.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-561 Dead Code and CWE-563 Unused Variable</a></p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="info" data-cat="code_smell" data-text="use of global statement app/legacy/helpers.py cwe-1108 cg-0016" >
+    <summary><span class="sev info">info</span><span class="t">CG-0016 · Use of global statement</span>
+      <span class="tag existing">existing</span><span class="loc">app/legacy/helpers.py:8</span></summary>
+    <div class="body">
+      <div class="meta"><span>code smell</span><span>confidence 0.60</span><span>CWE-1108</span><span>A03:2021</span><span>tools: ruff, cg-rules</span><span>rule CG-PY-207</span></div>
+      <pre aria-label="Evidence"><code>    global counter</code></pre>
+      <p>Mutable global state couples functions. global counter</p>
+      <p><b>Suggested fix:</b> Avoid mutable globals; pass state explicitly or use a class.</p>
+      
+      <p class="sub">Validation: Code contains a global mutable variable &#39;counter&#39; modified by increment_counter() using &#39;global counter&#39; (lines 4-10). This is a code smell (global state). The path is reachable if the function is imported/called from external code (as a module API). No mitigation present (no parameterization, no encapsulation). Severity is info as it is a maintainability concern rather than a security flaw.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-1121 Excessive McCabe Cyclomatic Complexity</a></p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="info" data-cat="code_smell" data-text="unused local variable app/legacy/helpers.py cwe-563 cg-0017" >
+    <summary><span class="sev info">info</span><span class="t">CG-0017 · Unused local variable</span>
+      <span class="tag existing">existing</span><span class="loc">app/legacy/helpers.py:15</span></summary>
+    <div class="body">
+      <div class="meta"><span>code smell</span><span>confidence 0.70</span><span>CWE-563</span><span>tools: ruff, cg-rules</span><span>rule CG-PY-205</span></div>
+      <pre aria-label="Evidence"><code>    shouted = cleaned.upper()</code></pre>
+      <p>The variable is assigned but never read. Local variable &#39;shouted&#39; is never used.</p>
+      <p><b>Suggested fix:</b> Remove the variable or use it.</p>
+      
+      <p class="sub">Validation: The code assigns shouted = cleaned.upper() on line 15 but never uses &#39;shouted&#39; afterward; normalise_name returns cleaned.title() on line 16. The binding occurs with user-controlled input (name) via normalise_name, so the issue is reachable. No mitigation is present.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-561 Dead Code and CWE-563 Unused Variable</a></p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="info" data-cat="code_smell" data-text="too many parameters app/legacy/helpers.py cwe-1064 cg-0018" >
+    <summary><span class="sev info">info</span><span class="t">CG-0018 · Too many parameters</span>
+      <span class="tag existing">existing</span><span class="loc">app/legacy/helpers.py:19</span></summary>
+    <div class="body">
+      <div class="meta"><span>code smell</span><span>confidence 0.70</span><span>CWE-1064</span><span>A02:2021</span><span>tools: ruff, cg-rules</span><span>rule CG-PY-202</span></div>
+      <pre aria-label="Evidence"><code>def build_profile(first, last, email, phone, city, country, zip_code, age):</code></pre>
+      <p>Many parameters signal a missing abstraction. &#39;build_profile&#39; takes 8 parameters (max 5).</p>
+      <p><b>Suggested fix:</b> Group related parameters into a dataclass or config object.</p>
+      
+      <p class="sub">Validation: Code shows build_profile defined with eight parameters on lines 19-21. This is a known code-smell (too many parameters) per the evidence and concept; the function is part of the module and can be invoked with external input (lines 19-21). No mitigations (parameterization or abstraction) are present (mitigated: false). The issue is a structural smell rather than a vulnerability, so severity is info.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-1121 Excessive McCabe Cyclomatic Complexity</a></p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="info" data-cat="code_smell" data-text="non-pep 8 name app/legacy/helpers.py cwe-1099 cg-0019" >
+    <summary><span class="sev info">info</span><span class="t">CG-0019 · Non-PEP 8 name</span>
+      <span class="tag existing">existing</span><span class="loc">app/legacy/helpers.py:24</span></summary>
+    <div class="body">
+      <div class="meta"><span>code smell</span><span>confidence 0.70</span><span>CWE-1099</span><span>tools: ruff, cg-rules</span><span>rule CG-PY-209</span></div>
+      <pre aria-label="Evidence"><code>def ProcessData(values):</code></pre>
+      <p>Inconsistent naming hurts readability. Function &#39;ProcessData&#39; should be snake_case.</p>
+      <p><b>Suggested fix:</b> Follow PEP 8 naming: snake_case functions, CapWords classes.</p>
+      
+      <p class="sub">Validation: Code shows a non-PEP 8 function name: def ProcessData(values): at line 24. This is a code smell (naming) and is reachable since the function could be invoked by user-controlled data. No mitigations present.</p>
+      <p class="sub">Sources: ORG-QUAL-002 Naming conventions</p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="info" data-cat="code_smell" data-text="unreachable code app/legacy/helpers.py cwe-561 cg-0020" >
+    <summary><span class="sev info">info</span><span class="t">CG-0020 · Unreachable code</span>
+      <span class="tag existing">existing</span><span class="loc">app/legacy/helpers.py:32</span></summary>
+    <div class="body">
+      <div class="meta"><span>code smell</span><span>confidence 0.65</span><span>CWE-561</span><span>tools: cg-rules</span><span>rule CG-PY-208</span></div>
+      <pre aria-label="Evidence"><code>    print(&#34;unreachable&#34;)</code></pre>
+      <p>Code after return/raise never executes. Statement after return/raise is unreachable.</p>
+      <p><b>Suggested fix:</b> Remove unreachable code after return/raise.</p>
+      
+      <p class="sub">Validation: Unreachable code present: in legacy_status, a print(&#34;unreachable&#34;) line (32) comes after a return in all paths. Since the function returns before reaching that line, the code is dead; the path with the print is not reachable. Evidence: lines 28-33 show the if/return and the subsequent print. No input-dependent path makes that line execute.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-561 Dead Code and CWE-563 Unused Variable</a></p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="info" data-cat="code_smell" data-text="high cyclomatic complexity app/legacy/helpers.py cwe-1121 cg-0021" >
+    <summary><span class="sev info">info</span><span class="t">CG-0021 · High cyclomatic complexity</span>
+      <span class="tag existing">existing</span><span class="loc">app/legacy/helpers.py:35</span></summary>
+    <div class="body">
+      <div class="meta"><span>code smell</span><span>confidence 0.65</span><span>CWE-1121</span><span>tools: ruff, cg-rules</span><span>rule CG-PY-203</span></div>
+      <pre aria-label="Evidence"><code>def classify(value, kind, strict):</code></pre>
+      <p>Many branches make the function hard to test. &#39;classify&#39; has cyclomatic complexity 15 (max 10).</p>
+      <p><b>Suggested fix:</b> Reduce branching: extract helpers, use lookup tables or early returns.</p>
+      
+      <p class="sub">Validation: Evidence shows the classify function (lines 35-60) has a long chain of elif branches for kind values (&#39;a&#39;..&#39;l&#39;), increasing cyclomatic complexity (reported as 15). The code path is driven by user-controlled &#39;kind&#39; input, so the high complexity path is reachable. Additionally, the snippet ends with an incomplete else: block, indicating a syntax/structure issue that exacerbates maintainability. No mitigations (parameterisation, allow-list) are present in the snippet.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-1121 Excessive McCabe Cyclomatic Complexity</a>; ORG-QUAL-001 Function size and complexity</p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="info" data-cat="code_smell" data-text="excessively deep nesting app/legacy/helpers.py cwe-1124 cg-0022" >
+    <summary><span class="sev info">info</span><span class="t">CG-0022 · Excessively deep nesting</span>
+      <span class="tag existing">existing</span><span class="loc">app/legacy/helpers.py:72</span></summary>
+    <div class="body">
+      <div class="meta"><span>code smell</span><span>confidence 0.60</span><span>CWE-1124</span><span>A01:2021</span><span>tools: cg-rules</span><span>rule CG-PY-211</span></div>
+      <pre aria-label="Evidence"><code>                    if record[key] == value:</code></pre>
+      <p>Deeply nested blocks are hard to follow. Nesting depth 5 in &#39;find_matching&#39; (max 4).</p>
+      <p><b>Suggested fix:</b> Flatten nesting with guard clauses and helper functions.</p>
+      
+      <p class="sub">Validation: The code contains a nested chain in find_matching: for record in records -&gt; if record -&gt; if key in record -&gt; if record[key] -&gt; if record[key] == value, which is a 4-level nesting (depth 4). This is a code smell (excessive nesting) present at lines 68-73 in the excerpt, matching the finding&#39;s description. No mitigation is shown in the snippet.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-1121 Excessive McCabe Cyclomatic Complexity</a></p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="info" data-cat="code_smell" data-text="duplicated code block app/legacy/helpers.py cwe-1041 cg-0023" >
+    <summary><span class="sev info">info</span><span class="t">CG-0023 · Duplicated code block</span>
+      <span class="tag existing">existing</span><span class="loc">app/legacy/helpers.py:87</span></summary>
+    <div class="body">
+      <div class="meta"><span>code smell</span><span>confidence 0.65</span><span>CWE-1041</span><span>A03:2021</span><span>tools: cg-rules</span><span>rule CG-PY-210</span></div>
+      <pre aria-label="Evidence"><code>def summarize_refunds(rows):</code></pre>
+      <p>The same logic is implemented more than once. &#39;summarize_refunds&#39; duplicates &#39;summarize_sales&#39; (app/legacy/helpers.py:77).</p>
+      <p><b>Suggested fix:</b> Extract the duplicated logic into a shared helper.</p>
+      
+      <p class="sub">Validation: The code defines summarize_sales (line 77) and summarize_refunds (line 87) performing identical logic to accumulate total, count, and average over rows. Evidence lines show same loop and calculation; both functions return total, count, average. This is a genuine duplicate code smell that is reachable when either function is invoked. No mitigation present in static_analysis (mitigations: []), and no parameterization or differencing present.</p>
+      <p class="sub">Sources: <a href="https://cwe.mitre.org/" rel="noopener">CWE-561 Dead Code and CWE-563 Unused Variable</a></p>
+    </div>
+  </details>
+  
+  <details class="f" data-sev="info" data-cat="code_smell" data-text="function is too long app/legacy/helpers.py  cg-0024" >
+    <summary><span class="sev info">info</span><span class="t">CG-0024 · Function is too long</span>
+      <span class="tag existing">existing</span><span class="loc">app/legacy/helpers.py:97</span></summary>
+    <div class="body">
+      <div class="meta"><span>code smell</span><span>confidence 0.77</span><span>tools: ruff, cg-rules</span><span>rule CG-PY-201</span></div>
+      <pre aria-label="Evidence"><code>def generate_legacy_report(data):</code></pre>
+      <p>Long functions are hard to read, test and change. &#39;generate_legacy_report&#39; has 54 statements (max 50).</p>
+      <p><b>Suggested fix:</b> Split the function into smaller, single-purpose functions.</p>
+      
+      <p class="sub">Validation: The code shows a dedicated long function generate_legacy_report(data) spanning lines 97-122. It constructs a report by appending many lines to a list, indicating high cyclomatic and line-count; lines 101-122 demonstrate many data.get usage. With 26+ lines of body here and likely more across the file, this likely exceeds a typical 50-statement threshold (cited in evidence). This is a recognized code_smell (long function) with no detected mitigations.</p>
+      <p class="sub">Sources: ORG-QUAL-001 Function size and complexity; <a href="https://cheatsheetseries.owasp.org/" rel="noopener">Robust error handling in Python</a></p>
+    </div>
+  </details>
+  
+</section>
+
+<div class="grid two">
+<section class="card glass" aria-labelledby="s5">
+  <h2 id="s5"><span class="n">5</span> Suppressed findings</h2>
+  <p class="sub">None.</p>
+</section>
+<section class="card glass" aria-labelledby="s6">
+  <h2 id="s6"><span class="n">6</span> Dependency and secret scan</h2>
+  <ul class="clean"><li><span class="sev major">major</span> CG-0011 Vulnerable dependency pyyaml 5.3.1 (CVE-2020-14343) — <code>PyYAML==5.3.1</code></li><li><span class="sev critical">critical</span> CG-0001 Hard-coded credential — <code>DATABASE_PASSWORD = &#34;Tr******************&#34;</code></li><li><span class="sev critical">critical</span> CG-0002 Possible hard-coded credential — <code>JWT_SIGNING_SECRET = &#34;9f******************************&#34;</code></li></ul>
+</section>
+<section class="card glass" aria-labelledby="s7">
+  <h2 id="s7"><span class="n">7</span> Code quality</h2>
+  <ul class="clean"><li>unused-import: 1</li><li>global-statement: 1</li><li>unused-variable: 1</li><li>too-many-params: 1</li><li>naming: 1</li><li>dead-code: 1</li><li>complexity: 1</li><li>deep-nesting: 1</li><li>duplicate-code: 1</li><li>long-function: 1</li></ul>
+  <p class="sub">Files with smells: 1</p>
+</section>
+<section class="card glass" aria-labelledby="s8">
+  <h2 id="s8"><span class="n">8</span> Recommendations</h2>
+  
+  <p><b>Fix first</b> (7)</p><ul class="clean"><li>CG-0001 Hard-coded credential <span class="sub">app/config.py:5</span></li><li>CG-0002 Possible hard-coded credential <span class="sub">app/config.py:6</span></li><li>CG-0003 SQL query built with string formatting <span class="sub">app/db/users.py:14</span></li><li>CG-0004 SQL query built with string formatting <span class="sub">app/db/users.py:20</span></li><li>CG-0005 Shell command built from dynamic input <span class="sub">app/services/reports.py:9</span></li><li>CG-0006 Shell command built from dynamic input <span class="sub">app/services/reports.py:13</span></li><li>CG-0007 Insecure deserialisation <span class="sub">app/utils/serialization.py:7</span></li></ul>
+  
+  <p><b>Fix next</b> (4)</p><ul class="clean"><li>CG-0008 Possible None dereference <span class="sub">app/services/orders.py:20</span></li><li>CG-0009 Off-by-one loop bound <span class="sub">app/services/orders.py:25</span></li><li>CG-0010 Weak hash algorithm (MD5/SHA-1) <span class="sub">app/utils/serialization.py:11</span></li><li>CG-0011 Vulnerable dependency pyyaml 5.3.1 (CVE-2020-14343) <span class="sub">requirements.txt:1</span></li></ul>
+  
+  <p><b>Backlog</b> (13)</p><ul class="clean"><li>CG-0012 Resource opened without being closed <span class="sub">app/services/orders.py:31</span></li><li>CG-0013 Mutable default argument <span class="sub">app/services/orders.py:36</span></li><li>CG-0014 Exception silently swallowed <span class="sub">app/services/reports.py:24</span></li><li>CG-0015 Unused import <span class="sub">app/legacy/helpers.py:2</span></li><li>CG-0016 Use of global statement <span class="sub">app/legacy/helpers.py:8</span></li><li>CG-0017 Unused local variable <span class="sub">app/legacy/helpers.py:15</span></li><li>CG-0018 Too many parameters <span class="sub">app/legacy/helpers.py:19</span></li><li>CG-0019 Non-PEP 8 name <span class="sub">app/legacy/helpers.py:24</span></li><li>CG-0020 Unreachable code <span class="sub">app/legacy/helpers.py:32</span></li><li>CG-0021 High cyclomatic complexity <span class="sub">app/legacy/helpers.py:35</span></li><li>CG-0022 Excessively deep nesting <span class="sub">app/legacy/helpers.py:72</span></li><li>CG-0023 Duplicated code block <span class="sub">app/legacy/helpers.py:87</span></li><li class="sub">…</li></ul>
+  
+</section>
+</div>
+
+<section class="card glass" aria-labelledby="s9">
+  <h2 id="s9"><span class="n">9</span> Validation record</h2>
+  <p><span class="verdict approved">approved</span> <span class="sub">by local-report-validator at 2026-12-14T08:32:55+00:00</span></p>
+  <table><tr><th>Check</th><th>Result</th><th>Details</th></tr><tr><td>required_fields</td><td class="pass">PASS</td><td class="sub">24 findings ok</td></tr><tr><td>paths_exist</td><td class="pass">PASS</td><td class="sub">24 findings ok</td></tr><tr><td>line_ranges</td><td class="pass">PASS</td><td class="sub">24 findings ok</td></tr><tr><td>evidence_matches</td><td class="pass">PASS</td><td class="sub">24 findings ok</td></tr><tr><td>summary_counts</td><td class="pass">PASS</td><td class="sub">24 findings ok</td></tr><tr><td>no_duplicates</td><td class="pass">PASS</td><td class="sub">24 findings ok</td></tr><tr><td>reference_format</td><td class="pass">PASS</td><td class="sub">24 findings ok</td></tr><tr><td>id_format</td><td class="pass">PASS</td><td class="sub">24 findings ok</td></tr><tr><td>severity_consistency</td><td class="pass">PASS</td><td class="sub">24 findings ok</td></tr><tr><td>citations_known</td><td class="pass">PASS</td><td class="sub">24 findings ok</td></tr><tr><td>secrets_masked</td><td class="pass">PASS</td><td class="sub">24 findings ok</td></tr><tr><td>llm_judgement</td><td class="fail">FAIL</td><td class="sub">9 warning(s)</td></tr></table>
+  <p class="sub">Warnings: CG-0016 Explanation and fix are consistent with evidence: global mutable state is a code smell; recommended fix (avoid mutable globals, pass state explicitly or use a class) is appropriate; wording is clear.; CG-0017 Explanation aligns with evidence of an unused local variable; fix (remove or use the variable) is appropriate; wording clear.; CG-0018 Evidence/explanation indicate too many parameters; fix to group parameters into a dataclass or config object is appropriate; wording clear.; CG-0019 Non-PEP 8 name: evidence and explanation reflect naming inconsistency; fix to snake_case is appropriate; wording clear.; CG-0020 Unreachable code: explanation states code after return/raise is unreachable; though evidence shows a print, the fix (remove unreachable code after return/raise) is typical; wording clear.; CG-0021 High cyclomatic complexity: explanation matches; fix to reduce branching is appropriate; wording clear.; CG-0022 Excessively deep nesting: explanation and fix (guard clauses, flatten nesting) are appropriate; wording clear.; CG-0023 Duplicated code block: explanation and fix (extract shared helper) are appropriate; wording clear.; CG-0024 Function is too long: explanation and fix (split into smaller functions) are appropriate; wording clear.</p>
+  
+  
+</section>
+
+<section class="card glass" aria-labelledby="sa">
+  <h2 id="sa"><span class="n">A</span> Appendix — configuration and limitations</h2>
+  <ul class="clean"><li class="sub">Static analysis combined with LLM reasoning; no dynamic testing (DAST) or penetration testing was performed.</li><li class="sub">Primary language is Python; other languages receive secret and dependency scanning only.</li><li class="sub">Findings are limited to the files and size limits listed in Scope and method.</li><li class="sub">LLM explanations are validated for evidence, but human review is still required before acting on them.</li></ul>
+  <p class="sub">Config: prompt_version=v2 rag_enabled=True rag_top_k=5 use_mocks=False  · Raw JSON export: <code>scan-dfb8fe6cb61a.json</code> · Rejected by Code Validation Agent: 4</p>
+</section>
+<footer>Generated by CodeGuardian AI · deterministic evidence + LLM reasoning · treat as one required control alongside human review</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement,key="cg-theme";
+  try{var saved=localStorage.getItem(key);if(saved)root.dataset.theme=saved;}catch(e){}
+  document.getElementById("theme").addEventListener("click",function(){root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem(key,root.dataset.theme)}catch(e){}});
+  var chips=[].slice.call(document.querySelectorAll(".chip")),q=document.getElementById("q");
+  function apply(){
+    var sev=chips.filter(function(c){return c.dataset.filter==="sev"&&c.getAttribute("aria-pressed")==="true"}).map(function(c){return c.dataset.value});
+    var cat=chips.filter(function(c){return c.dataset.filter==="cat"&&c.getAttribute("aria-pressed")==="true"}).map(function(c){return c.dataset.value});
+    var term=(q.value||"").toLowerCase();
+    document.querySelectorAll("details.f").forEach(function(d){
+      var ok=sev.indexOf(d.dataset.sev)>=0&&cat.indexOf(d.dataset.cat)>=0&&(!term||d.dataset.text.indexOf(term)>=0);
+      d.style.display=ok?"":"none";});
+  }
+  chips.forEach(function(c){c.addEventListener("click",function(){c.setAttribute("aria-pressed",c.getAttribute("aria-pressed")==="true"?"false":"true");apply();});});
+  q.addEventListener("input",apply);
+})();
+</script>
+</body>
+</html>
