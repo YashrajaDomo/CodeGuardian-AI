@@ -25,6 +25,9 @@ CHAT_MODEL=${CHAT_MODEL:-gpt-5-nano}; CHAT_MODEL_VERSION=${CHAT_MODEL_VERSION:-2
 EMBED_MODEL=${EMBED_MODEL:-text-embedding-3-small}; EMBED_MODEL_VERSION=${EMBED_MODEL_VERSION:-1}
 AOAI_NAME=${AOAI_NAME:-aoai-$OWNER-cg$SUF}; AOAI_RG=${AOAI_RG:-$RG}
 SEARCH_NAME=${SEARCH_NAME:-srch-$OWNER-cg$SUF}; SEARCH_SKU=${SEARCH_SKU:-basic}
+# SKIP_SEARCH=true: no Azure AI Search (every AI need stays on the one Foundry resource); the apps then use their
+# built-in Chroma vector store for knowledge and semantic memory (SEARCH_ENDPOINT empty).
+SKIP_SEARCH=${SKIP_SEARCH:-false}
 # Free tier allows 3 indexes: set both to one name to keep knowledge + semantic memory in a single index
 SEARCH_INDEX=${SEARCH_INDEX:-$OWNER-security-knowledge}; SEARCH_MEMORY_INDEX=${SEARCH_MEMORY_INDEX:-$OWNER-findings-memory}
 LAW_NAME=${LAW_NAME:-law-$OWNER-codeguardian}; APPI_NAME=${APPI_NAME:-appi-$OWNER-codeguardian}
@@ -86,10 +89,16 @@ AOAI_ID=$(az cognitiveservices account show -g "$AOAI_RG" -n "$AOAI_NAME" --quer
 AOAI_ENDPOINT=$(az cognitiveservices account show -g "$AOAI_RG" -n "$AOAI_NAME" --query properties.endpoint -o tsv)
 CHAT_MODEL_DEPLOYED=$(az cognitiveservices account deployment show -g "$AOAI_RG" -n "$AOAI_NAME" --deployment-name chat --query properties.model.name -o tsv)
 
-step "AI Search $SEARCH_NAME"
-q az search service show -g $RG -n $SEARCH_NAME || az search service create -g $RG -n $SEARCH_NAME --sku $SEARCH_SKU -l $LOC \
-  --auth-options aadOrApiKey --aad-auth-failure-mode http401WithBearerChallenge -o none
-SEARCH_ID=$(az search service show -g $RG -n $SEARCH_NAME --query id -o tsv)
+SEARCH_ID=""; SEARCH_ENDPOINT=""
+if [ "$SKIP_SEARCH" != "true" ]; then
+  step "AI Search $SEARCH_NAME"
+  q az search service show -g $RG -n $SEARCH_NAME || az search service create -g $RG -n $SEARCH_NAME --sku $SEARCH_SKU -l $LOC \
+    --auth-options aadOrApiKey --aad-auth-failure-mode http401WithBearerChallenge -o none
+  SEARCH_ID=$(az search service show -g $RG -n $SEARCH_NAME --query id -o tsv)
+  SEARCH_ENDPOINT=https://$SEARCH_NAME.search.windows.net
+else
+  step "AI Search skipped (SKIP_SEARCH=true): local Chroma vector store in the containers"
+fi
 
 step "Cosmos DB $COSMOS_NAME (serverless)"
 q az cosmosdb show -g $RG -n $COSMOS_NAME || az cosmosdb create -g $RG -n $COSMOS_NAME --locations regionName=$LOC \
@@ -134,8 +143,10 @@ if [ "$USE_RBAC" = "true" ]; then
   step "RBAC role assignments for the managed identity"
   assign() { az role assignment create --assignee-object-id "$1" --assignee-principal-type "$2" --role "$3" --scope "$4" -o none; }
   assign $ID_PID ServicePrincipal "Cognitive Services OpenAI User" "$AOAI_ID"
-  assign $ID_PID ServicePrincipal "Search Index Data Contributor" "$SEARCH_ID"
-  assign $ID_PID ServicePrincipal "Search Service Contributor" "$SEARCH_ID"
+  if [ -n "$SEARCH_ID" ]; then
+    assign $ID_PID ServicePrincipal "Search Index Data Contributor" "$SEARCH_ID"
+    assign $ID_PID ServicePrincipal "Search Service Contributor" "$SEARCH_ID"
+  fi
   assign $ID_PID ServicePrincipal "Storage Blob Data Contributor" "$(az storage account show -g $RG -n $ST_NAME --query id -o tsv)"
   assign $ID_PID ServicePrincipal "Key Vault Secrets User" "$KV_ID"
   assign $ID_PID ServicePrincipal "AcrPull" "$(az acr show -g $RG -n $ACR_NAME --query id -o tsv)"
@@ -149,7 +160,7 @@ else
   [ -n "$ME" ] && az keyvault set-policy -n $KV_NAME --object-id $ME --secret-permissions get list set delete -o none
   setsec() { az keyvault secret set --vault-name $KV_NAME -n "$1" --value "$2" -o none; }
   setsec aoai-api-key "$(az cognitiveservices account keys list -g "$AOAI_RG" -n "$AOAI_NAME" --query key1 -o tsv)"
-  setsec search-api-key "$(az search admin-key show -g $RG --service-name $SEARCH_NAME --query primaryKey -o tsv)"
+  [ -n "$SEARCH_ID" ] && setsec search-api-key "$(az search admin-key show -g $RG --service-name $SEARCH_NAME --query primaryKey -o tsv)"
   setsec blob-connection-string "$(az storage account show-connection-string -g $RG -n $ST_NAME --query connectionString -o tsv)"
   setsec acr-password "$(az acr credential show -n $ACR_NAME --query 'passwords[0].value' -o tsv)"
   setsec storage-account-key "$ST_KEY"
@@ -167,6 +178,7 @@ if [ -n "${BUDGET_EMAIL:-}" ]; then
     -o none 2>/dev/null || echo "   budget alert not created (needs Cost Management permission)"
 fi
 
+KEEP=$(grep -E '^(FOUNDRY_PROJECT_ENDPOINT|FOUNDRY_AGENT_ID|WORKBOOK_ID)=' "$ENV_OUT" 2>/dev/null || true)  # set by later steps
 cat > "$ENV_OUT" <<EOF
 SUF=$SUF
 OWNER=$OWNER
@@ -184,7 +196,7 @@ CHAT_DEPLOYMENT=chat
 CHAT_MODEL=$CHAT_MODEL_DEPLOYED
 EMBED_DEPLOYMENT=embed
 SEARCH_NAME=$SEARCH_NAME
-SEARCH_ENDPOINT=https://$SEARCH_NAME.search.windows.net
+SEARCH_ENDPOINT=$SEARCH_ENDPOINT
 SEARCH_INDEX=$SEARCH_INDEX
 SEARCH_MEMORY_INDEX=$SEARCH_MEMORY_INDEX
 COSMOS_NAME=$COSMOS_NAME
@@ -200,4 +212,5 @@ APPI_NAME=$APPI_NAME
 KEYVAULT_URL=$KV_URL
 APPLICATIONINSIGHTS_CONNECTION_STRING=$APPI_CONN
 EOF
+[ -n "$KEEP" ] && echo "$KEEP" >> "$ENV_OUT"
 echo "Done. Outputs in infra/.env.azure (no secrets). Next: python infra/smoke_test_aoai.py"
